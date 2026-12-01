@@ -451,3 +451,5 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 #build-indicator{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 8px;color:#d4bf99;background:#30271e;font:11px system-ui}#build-indicator button{background:#493b2a;color:#ead5b1;border:1px solid #8e7551;border-radius:3px;padding:3px 7px;cursor:pointer}
 
 #overhead-floor-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;color:#dfcaa6;background:#24231eea;border:1px solid #76644a;border-radius:5px;padding:6px 12px;font:600 11px system-ui;letter-spacing:1px}#overhead-floor-label[hidden]{display:none}
+
+#minimap-panel{width:min(310px,calc(100% - 24px))}#minimap-location{font-size:12px;letter-spacing:.1px}#minimap-canvas{background:#211f19}@media(max-width:640px){#minimap-panel{width:min(250px,calc(100% - 24px))}}
