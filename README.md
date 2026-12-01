@@ -102,3 +102,5 @@ Expanded 76×50 map: courtyard with outdoor pond and patio, staircase-linked sep
 Courtyard layout v23: clear east exit promenade, relocated staircase alcove and doorway, oval stone pond with dock and lily pads, defined patio and planting beds, collision matching visible obstacles.
 
 Staircase v24: continuous sloped timber rails and stringers, consistent risers/treads, solid landing with framed floor-transition doorway. Navigation approaches the low end only. Both stair entries remain portal transitions, not continuous vertically stacked floors.
+
+Tavern layout v25: enclosed stair alcoves, furniture aligned by activity zone, dedicated upstairs lounge and reading area with wall shelves, benches, desk, cabinet and window panels. Decorative fixtures participate in collision and minimap. Floor transitions remain separate levels.

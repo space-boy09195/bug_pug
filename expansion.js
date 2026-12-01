@@ -43,7 +43,7 @@ function drawExpansionStation(o){if(!o.id.startsWith('stairs'))return false;
    const lo=up?ly:start+run-.065,hi=up?start+.065:ly+.13;
    box3(X-.035,lo,rail+.07,hi-lo,.115,trim,id,high+railHeight-.05);
  }
- return true;
+ const entryY=y+h+.02;box3(x-.65,entryY,.35,.28,3.3,ART.oak,id);box3(x+w+.10,entryY,.35,.28,3.3,ART.oak,id);box3(x-.65,entryY,w+1.10,.28,.38,ART.oak,id,2.92);face([[x+.35,entryY+.29,3.01],[x+w-.35,entryY+.29,3.01],[x+w-.35,entryY+.29,3.23],[x+.35,entryY+.29,3.23]],'#b49260',id);return true;
 }
 function drawExpansion(){
 // Clear central promenade; patio to the north and pond to the south.
@@ -56,5 +56,12 @@ for(const [x,y] of [[54.5,3],[72.9,2.4],[55.2,9],[74,12.4],[55,24],[56,30],[73.8
 for(const [x,y] of [[58.8,14.4],[64.4,19.7],[58.8,30],[64.4,3]]){box3(x-.18,y-.18,.36,.36,.13,ART.stone);box3(x-.10,y-.10,.20,.20,1.55,ART.oak);artLantern(x,y,1.55);}
 for(const [x,y] of [[56.7,5.2],[56.7,11.5],[56.7,26.2],[71.8,13],[71.8,20.1]]){box3(x-.65,y-.33,1.3,.66,.16,ART.stone);artQuad(x-.56,y-.24,1.12,.48,.165,'#574635');for(let i=0;i<5;i++){const X=x-.45+i*.22;for(let k=0;k<3;k++){const a=k*2.1+i;face([[X,y,.17],[X+.12*Math.cos(a),y+.12*Math.sin(a),.52],[X+.18*Math.cos(a+.6),y+.18*Math.sin(a+.6),.35]],i%2?'#75934e':'#42683e');}artCylinder(X,y,.43,.075,.045,i%2?'#c8a57f':'#d4b96c',null,6,.06);}}
 for(let i=0;i<8;i++){const x=54+i*2.9;box3(x,33,.18,.18,.88,ART.oak);if(i<7){box3(x,33.04,2.9,.10,.13,ART.oak,null,.60);box3(x,33.04,2.9,.10,.10,ART.oak,null,.25);}}
-artQuad(.15,35.6,51.5,14.1,.062,'#674b32');artPlankTop(.3,35.8,51.1,13.8,.065);for(const [x,y,col] of [[4,37,'#68504e'],[25,37,'#4c6250']]){artQuad(x,y,17,10,.067,col);artQuad(x+.12,y+.12,16.76,.10,.068,'#b69b69');artQuad(x+.12,y+9.78,16.76,.10,.068,'#b69b69');}for(const [x,y,w,h] of [[.1,35.7,44.5,.25],[48.3,35.7,3.4,.25],[.1,35.7,.25,14]]){const start=worldFaces.length;box3(x,y,w,h,2.6,ART.oak);worldFaces.slice(start).forEach(f=>f.wall='north');}for(const [x,y] of [[3,36.5],[23,36.5],[42,36.5],[3,48],[23,48],[42,48]])artLantern(x,y,1.9);
+artQuad(.15,35.6,51.5,14.1,.062,'#674b32');artPlankTop(.3,35.8,51.1,13.8,.065);drawUpperFixtures();for(const [x,y] of [[3,36.5],[23,36.5],[42,36.5],[3,48],[23,48],[42,48]])artLantern(x,y,1.9);
+}
+const UPPER_FIXTURES=[{kind:'shelf',x:3,y:36.7,w:5,h:1.05},{kind:'shelf',x:27,y:36.7,w:7,h:1.05},{kind:'bench',x:3,y:40,w:2,h:2.6},{kind:'bench',x:19,y:39,w:2,h:3.5},{kind:'desk',x:39,y:37,w:4,h:1.6},{kind:'cabinet',x:39,y:46,w:4,h:1.3},{kind:'planter',x:2,y:47,w:1.2,h:1.2},{kind:'planter',x:24,y:47,w:1.2,h:1.2}];
+function drawUpperFixtures(){for(const o of UPPER_FIXTURES){const {x,y,w,h,kind}=o;if(kind==='shelf'){box3(x,y,w,h,2.1,ART.oak);for(let j=0;j<3;j++){box3(x+.12,y+h-.03,w-.24,.10,.08,ART.oak,null,.42+j*.55);for(let i=0;i<Math.floor(w/.33);i++){const X=x+.16+i*.33;box3(X,y+.18,.24,h-.20,.30+artNoise(i,j)*.12,[['#a77d50','#815039','#68412c'],['#84936b','#566e4b','#40513a'],['#91768e','#6b536c','#4b384b']][(i+j)%3],null,.49+j*.55);}}}else if(kind==='bench'){box3(x,y,w,h,.22,ART.oak);box3(x+.12,y+.12,w-.24,h-.24,.18,['#92735a','#694e3b','#4d392e'],null,.42);box3(x,y,.20,h,.70,ART.oak,null,.60);box3(x+.18,y,.20,h,.52,['#92735a','#694e3b','#4d392e'],null,.65);for(const Y of [y,y+h-.17])box3(x,Y,w,.17,.24,ART.oak,null,.60);}else if(kind==='planter'){artCylinder(x+w/2,y+h/2,.06,.52,.45,'#9a6d49',null,10,.62);for(let i=0;i<8;i++){const a=i*Math.PI/4,X=x+w/2,Y=y+h/2;face([[X,Y,.47],[X+.48*Math.cos(a),Y+.48*Math.sin(a),1.18],[X+.25*Math.cos(a+.7),Y+.25*Math.sin(a+.7),.72]],i%2?'#799653':'#486c41');}}else{box3(x,y,w,h,.86,ART.oak);box3(x-.04,y-.04,w+.08,h+.08,.14,ART.oak,null,.86);artPlankTop(x,y,w,h,1.005);artLantern(x+w-.4,y+.3,1.01);if(kind==='desk'){box3(x+.7,y+.35,.75,.55,.08,['#cdb98c','#a2885b','#715338'],null,1.01);artQuad(x+.74,y+.39,.67,.47,1.095,'#dfcfaa');}}}
+ // Reading and lounge rugs have matching narrow borders, with a clear central hall.
+ for(const [x,y,w,h] of [[2.5,38.4,19.7,6.6],[26,38.4,17.8,6.6]]){artQuad(x,y,w,h,.071,'#ad9265');artQuad(x+.13,y+.13,w-.26,h-.26,.072,x<10?'#72524a':'#52654c');}
+ // Window panels and timber trim on the north wall.
+ for(const X of [10,16,22,36,42]){box3(X,36.05,2.4,.12,1.45,ART.oak,null,.93);face([[X+.15,36.19,1.08],[X+2.25,36.19,1.08],[X+2.25,36.19,2.21],[X+.15,36.19,2.21]],'#9bafaa');box3(X+1.14,36.20,.10,.06,1.15,ART.oak,null,1.07);box3(X+.15,36.20,2.10,.06,.10,ART.oak,null,1.63);}
 }
