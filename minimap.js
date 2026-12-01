@@ -1,6 +1,6 @@
 /* North-up world map, independent of the main camera and renderer. */
 let mapLastFrame=0,mapStatic=null;
-const MAP_LABELS={bar:'Bar',fire:'Hearth',shelf:'Books',barrel:'Barrel',board:'Board',table1:'Dining',table2:'Dice',cauldron:'Brew',music:'Music',table3:'Table',table4:'Table',table5:'Reading'};
+const MAP_LABELS={bar:'Bar',fire:'Hearth',shelf:'Books',barrel:'Barrel',board:'Board',table1:'Dining',table2:'Dice',cauldron:'Brew',music:'Music',table3:'Table',table4:'Table',table5:'Reading',darts:'Darts',memory:'Puzzle',fishing:'Pond',stage:'Stage'};
 function toggleMinimap(force){const panel=document.getElementById('minimap-panel'),open=typeof force==='boolean'?force:panel.hidden;panel.hidden=!open;document.getElementById('map-toggle').setAttribute('aria-expanded',String(open));if(open){mapLastFrame=0;drawMinimap(performance.now(),true);}roomFocus();}
 function mapPoint(x,y){return [16+x*8,18+y*8];}
 function mapBackground(){const c=document.createElement('canvas');c.width=448;c.height=308;const g=c.getContext('2d');g.fillStyle='#211f19';g.fillRect(0,0,c.width,c.height);const rect=(x,y,w,h,fill)=>{const [X,Y]=mapPoint(x,y);g.fillStyle=fill;g.fillRect(X,Y,w*8,h*8);};rect(0,0,COLS,ROWS,'#4d493c');for(const a of AREAS)rect(a.x,a.y,a.w,a.h,a.name.includes('Dining')?'#76523b':a.name.includes('Library')?'#4c6244':a.name.includes('Game')?'#62516f':'#3f6359');

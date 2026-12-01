@@ -26,7 +26,7 @@ function handleGameKey(e){
  if(panel||activeActivity){return false;}
  if(k==='f'){e.preventDefault();if(!e.repeat)cycleStation(e.shiftKey);return true;}
  if(k==='e'){e.preventDefault();if(!e.repeat){const o=keyboardPrompt();if(o){keyboardStation=null;requestActivity(o);}else navNotice('No nearby activity • F to select a station, then E');}return true;}
- if(k===' '&&!button){e.preventDefault();if(!e.repeat)toggleFloorSit();return true;}
+ if(k===' '&&!button){e.preventDefault();if(!e.repeat)requestJump();return true;}
  if(k==='j'){e.preventDefault();if(!e.repeat){document.getElementById('journal-toggle').click();document.getElementById('journal-close').focus();}return true;}
  if(k==='t'||(k==='enter'&&!button)){e.preventDefault();if(!e.repeat){if(document.getElementById('app').classList.contains('chat-collapsed'))document.getElementById('chat-toggle').click();const input=document.getElementById('chat-input');(input.disabled?(chatMode==='private'?document.getElementById('dm-recipient'):document.querySelector('[data-chat="global"]')):input).focus();}return true;}
  if(/^[1-9]$/.test(k)){e.preventDefault();if(!e.repeat){const ids=['bar','table2','shelf','board','music','cauldron','table1','fire','barrel'];const o=OBJECTS.find(o=>o.id===ids[Number(k)-1]);if(o){keyboardStation=null;requestActivity(o);}}return true;}
