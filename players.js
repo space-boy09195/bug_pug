@@ -46,6 +46,7 @@ async function initPub() {
   try {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
+    await initChatIdentity();
     // load existing players
     const { data: existing, error: readError } = await supabaseClient.from('players').select('*').gte('updated_at', new Date(Date.now()-90000).toISOString());
     if (readError) throw readError;
@@ -59,24 +60,12 @@ async function initPub() {
     });
     if (joinError) throw joinError;
 
-    // load chat history
-    const { data: hist } = await supabaseClient
-      .from('messages').select('*')
-      .order('created_at', { ascending: false }).limit(20);
-    if (hist) hist.reverse().forEach(m => appendChat(m.player_id, m.nickname, m.emoji, m.content));
-
     // realtime subscriptions
     supabaseClient.channel('players_ch')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, onPlayerChange)
       .subscribe(status => connectionStatus(status === 'SUBSCRIBED' ? 'Live' : 'Reconnecting…'));
 
-    supabaseClient.channel('messages_ch')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, pl => {
-        const m = pl.new;
-        if (m.player_id === myId) return;
-        appendChat(m.player_id, m.nickname, m.emoji, m.content);
-        showBubble(m.player_id, m.content);
-      }).subscribe();
+    await connectChat();
 
     // subscribe to notice board
     supabaseClient.channel('notes_ch')

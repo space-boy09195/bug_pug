@@ -128,12 +128,12 @@
 
   </div>
 
-  <aside id="sidebar"><section id="player-card"><div id="profile-sprite"></div><div><strong id="profile-name">Traveler</strong><small id="profile-role">Find your bug persona</small></div></section><div id="presence-list" aria-label="Online players"></div>
-    <div id="sidebar-header">💬 PUB CHAT <small>Conversation by the hearth</small></div>
+  <aside id="sidebar"><section id="player-card"><div id="profile-sprite"></div><div><strong id="profile-name">Traveler</strong><small id="profile-role">Find your bug persona</small></div></section><div class="roster-title">ONLINE • Select a player to whisper</div><div id="presence-list" aria-label="Online players"></div>
+    <div id="sidebar-header">TAVERN CHAT <small id="chat-status">Connecting to chat…</small></div><div id="chat-tabs" role="group" aria-label="Chat channel"><button data-chat="global">Global</button><button data-chat="private" class="active">Private</button></div><div id="dm-picker"><label for="dm-recipient">Conversation</label><select id="dm-recipient"><option value="">Choose a player</option></select></div><div id="chat-scope">Only you and your recipient can read private messages.</div>
     <div id="chat-log" role="log" aria-live="polite"></div>
     <div id="chat-input-row">
-      <input type="text" id="chat-input" maxlength="120" placeholder="Say something…" autocomplete="off"/>
-      <button id="chat-send-btn" aria-label="Send message" onclick="sendChat()">Send</button>
+      <input type="text" id="chat-input" maxlength="120" placeholder="Choose a player to message…" autocomplete="off"/>
+      <button id="chat-send-btn" disabled aria-label="Send message" onclick="sendChat()">Send</button>
     </div>
   </aside>
 </div>

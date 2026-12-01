@@ -29,3 +29,6 @@ The upgraded branch retains the original tavern and adds a refreshed layout, six
 
 ### Adventure update
 Original pixel sprites, activity shortcuts, local exploration journal, player roster, collision-aware keyboard movement and grid pathfinding for click-to-walk. No build step or external art assets needed. Journal and nickname persist locally; multiplayer schema remains unchanged.
+
+## Chat upgrade
+Global chat uses Supabase Realtime Broadcast, no history is loaded or stored by this client. Private is the default tab; click a player to start a conversation. To enable persistent DMs, enable Anonymous Sign-ins in Supabase Authentication and run `supabase/chat_v2.sql` in SQL Editor. The migration revokes legacy public message access. Private history is tied to the anonymous Auth session in this browser; clearing site data loses access unless a permanent account is linked. Private messaging fails closed if migration/auth is unavailable. Reload all clients after deployment.

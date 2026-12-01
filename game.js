@@ -5,10 +5,10 @@ let canvas, ctx, TW, TH, animFrame = 0, hoveredObj = null;
 const COLS = 32, ROWS = 20;
 
 const C = {
-  stoneA:'#1c1828', stoneB:'#201c2e', grout:'#0f0d1a',
+  stoneA:'#35303b', stoneB:'#3b3440', grout:'#27232e',
   wallA:'#161224',  wallB:'#131020',
-  barTop:'#6b3a1f', barFront:'#4a2810', barEdge:'#8a5030', barShelf:'#3d2010',
-  tableTop:'#5c3418', tableEdge:'#7a4828', chairSeat:'#4a2c14', chairBack:'#3a2010',
+  barTop:'#a46c40', barFront:'#684127', barEdge:'#d09b62', barShelf:'#3d2010',
+  tableTop:'#956036', tableEdge:'#c18b55', chairSeat:'#4a2c14', chairBack:'#3a2010',
   barrelWood:'#6b4020', barrelHoop:'#c8922a', barrelDark:'#3d2010',
   shelfWood:'#4a2c14', book1:'#7b3030', book2:'#305070', book3:'#306040', book4:'#705030',
   cauldronMetal:'#2a2a3a', cauldronRim:'#4a4a6a', cauldronLiquid:'#1a4a1a',
@@ -331,6 +331,6 @@ function drawAmbientLight() {
   ctx.fillStyle=gm; ctx.fillRect(0,12*TH,6*TW,6*TH);
   // vignette
   const vg=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.75);
-  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(5,4,12,.65)');
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(5,4,12,.25)');
   ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
 }

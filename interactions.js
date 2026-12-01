@@ -42,15 +42,7 @@ function barAction(type) {
   playGesture(myId, gesture);
   showBubble(myId, type === 'drink' ? '🍺 *glug glug*' : '🍖 *nom nom*');
 
-  // broadcast to chat so others see it
-  const msg = `${escapeMarkup(myEmoji)} ${escapeMarkup(myNickname)} ${line}`;
-  sysMsg(msg);
-  if (supabaseClient) {
-    supabaseClient.from('messages').insert({
-      player_id: myId, nickname: myNickname, emoji: myEmoji,
-      content: line
-    });
-  }
+  sysMsg(myEmoji+' '+myNickname+' '+line);
 }
 
 /* ================================================================

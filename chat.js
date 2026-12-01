@@ -1,64 +1,31 @@
-/* ================================================================
-   chat.js — Chat log, bubbles, system messages
-================================================================ */
-const MAX_LOG = 80;
-
-window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('chat-input')
-    .addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
-});
-
-async function sendChat() {
-  const inp  = document.getElementById('chat-input');
-  const text = inp.value.trim();
-  if (!text) return;
-  if (text.length > 120 || !myId) return;
-  inp.value = '';
-
-  appendChat(myId, myNickname, myEmoji, text);
-  showBubble(myId, text);
-
-  if (supabaseClient) {
-    const {error} = await supabaseClient.from('messages').insert({
-      player_id: myId, nickname: myNickname, emoji: myEmoji, content: text
-    });
-    if(error) sysMsg('Message could not sync. Please try again.');
-  }
+/* Global chat is ephemeral broadcast; private chat is protected by RLS. */
+const MAX_LOG=100;
+let chatMode='private', chatChannel=null, globalReady=false, dmReady=false, authId=null, recipient='', sending=false, globalLog=[], privateLog=new Map(), people=new Map(), dmPoll=null, chatNotice='';
+const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function chatStatus(t){document.getElementById('chat-status').textContent=t;}
+function sysMsg(text){globalLog.push({system:true,content:String(text)});if(globalLog.length>MAX_LOG)globalLog.shift();if(chatMode==='global')renderChat();}
+function appendChat(id,nick,emoji,text){globalLog.push({sender_id:id,nickname:nick,emoji,content:text,created_at:new Date().toISOString()});if(globalLog.length>MAX_LOG)globalLog.shift();if(chatMode==='global')renderChat();}
+async function initChatIdentity(){try{let {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data.session){const res=await supabaseClient.auth.signInAnonymously();if(res.error)throw res.error;data=res.data;}authId=data.session.user.id;myId=authId;}catch(e){authId=null;console.warn('Private chat identity unavailable',e);}}
+async function connectChat(){
+ chatChannel=supabaseClient.channel('bugpub-global-v2',{config:{broadcast:{self:false}}});
+ chatChannel.on('broadcast',{event:'chat'},({payload:p})=>{if(!p||typeof p.content!=='string'||p.content.length>120||p.sender_id===myId)return;appendChat(p.sender_id,String(p.nickname||'Guest').slice(0,18),String(p.emoji||'').slice(0,8),p.content);showBubble(p.sender_id,p.content);}).subscribe(s=>{globalReady=s==='SUBSCRIBED';renderChat();});
+ if(authId){await loadPrivate();dmPoll=setInterval(loadPrivate,4000);}
+ renderChat();
 }
-
-function appendChat(senderId, nick, emoji, text) {
-  const log = document.getElementById('chat-log');
-  while (log.children.length >= MAX_LOG) log.removeChild(log.firstChild);
-
-  const e  = document.createElement('div'); e.className = 'chat-entry';
-  const ts = document.createElement('span'); ts.className = 'ts';
-  ts.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const sn = document.createElement('span');
-  sn.className = 'sender' + (senderId === myId ? ' me' : '');
-  sn.textContent = emoji + ' ' + nick + ':';
-  const m = document.createElement('span'); m.textContent = ' ' + text;
-
-  e.appendChild(ts); e.appendChild(sn); e.appendChild(m);
-  log.appendChild(e);
-  log.scrollTop = log.scrollHeight;
+async function loadPrivate(){
+ if(!supabaseClient||!authId)return;
+ const {data,error}=await supabaseClient.from('private_messages').select('id,sender_id,recipient_id,sender_name,recipient_name,content,created_at').order('created_at',{ascending:false}).limit(500);
+ dmReady=!error;
+ if(error){renderChat();return;}
+ const next=new Map();for(const m of data.reverse()){if(m.sender_id!==authId&&m.recipient_id!==authId)continue;const other=m.sender_id===authId?m.recipient_id:m.sender_id;people.set(other,m.sender_id===authId?m.recipient_name:m.sender_name);if(!next.has(other))next.set(other,[]);next.get(other).push(m);}
+ privateLog=next;refreshRecipients();if(chatMode==='private')renderChat();
 }
-
-function sysMsg(text) {
-  const log = document.getElementById('chat-log');
-  while(log.children.length >= MAX_LOG) log.removeChild(log.firstChild);
-  const e   = document.createElement('div');
-  e.className = 'chat-entry system-msg'; e.textContent = text;
-  log.appendChild(e);
-  log.scrollTop = log.scrollHeight;
-}
-
-function showBubble(playerId, text) {
-  const entry = players[playerId]; if (!entry) return;
-  const ex = entry.el.querySelector('.chat-bubble'); if (ex) ex.remove();
-  if (bubbleTimers[playerId]) clearTimeout(bubbleTimers[playerId]);
-  const b = document.createElement('div');
-  b.className = 'chat-bubble'; b.textContent = text;
-  entry.em.style.position = 'relative';
-  entry.em.appendChild(b);
-  bubbleTimers[playerId] = setTimeout(() => b.remove(), BUBBLE_TTL);
-}
+function refreshRecipients(){const select=document.getElementById('dm-recipient');const options=new Map(people);Object.values(players).forEach(p=>{if(!p.isSelf&&uuidPattern.test(p.id))options.set(p.id,p.nick+' • online');});select.replaceChildren(new Option('Choose a player',''));for(const [id,name] of options){if(id!==authId)select.add(new Option(name,id));}if(recipient&&!options.has(recipient))recipient='';select.value=recipient;updateComposer();}
+function openWhisper(id){if(!uuidPattern.test(id)){chatNotice='This player needs to rejoin using the updated chat.';setChatMode('private');return;}const p=players[id];if(p)people.set(id,p.nick);recipient=id;setChatMode('private');refreshRecipients();document.getElementById('chat-input').focus();}
+function setChatMode(mode){chatMode=mode;document.querySelectorAll('[data-chat]').forEach(b=>{b.classList.toggle('active',b.dataset.chat===mode);b.setAttribute('aria-pressed',String(b.dataset.chat===mode));});renderChat();}
+function updateComposer(){const input=document.getElementById('chat-input');const allowed=chatMode==='global'?globalReady:dmReady&&!!recipient;input.disabled=!allowed||sending;document.getElementById('chat-send-btn').disabled=!allowed||sending;input.placeholder=chatMode==='global'?'Message everyone…':recipient?'Write a private message…':'Choose a player…';}
+function renderChat(){const log=document.getElementById('chat-log');document.getElementById('dm-picker').hidden=chatMode!=='private';document.getElementById('chat-scope').textContent=chatMode==='global'?'Public • Messages disappear when you leave.':'Private • Saved for sender and recipient only.';chatStatus(chatNotice||(chatMode==='global'?(globalReady?'Live room conversation':'Global chat connecting…'):(dmReady?'Private inbox ready':'Private chat requires Supabase setup')));const rows=chatMode==='global'?globalLog:(privateLog.get(recipient)||[]);log.replaceChildren();if(!rows.length){const empty=document.createElement('div');empty.className='chat-empty';empty.textContent=chatMode==='global'?'A fresh conversation starts here.':recipient?'No messages yet. Say hello!':'Select an online player or an existing conversation.';log.append(empty);}
+ for(const m of rows){const el=document.createElement('div');el.className='chat-entry'+(m.system?' system-msg':m.sender_id===myId?' own-message':'');if(m.system){el.textContent=m.content;}else{const meta=document.createElement('div');meta.className='chat-meta';const name=document.createElement('strong');name.textContent=m.sender_id===myId?'You':(m.sender_name||m.nickname||'Guest');const time=document.createElement('time');time.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});meta.append(name,time);const body=document.createElement('div');body.className='message-body';body.textContent=m.content;el.append(meta,body);}log.append(el);}log.scrollTop=log.scrollHeight;updateComposer();}
+async function sendChat(){const input=document.getElementById('chat-input'),content=input.value.trim();if(!content||content.length>120||sending)return;const mode=chatMode,to=recipient;sending=true;chatNotice='';updateComposer();try{if(mode==='global'){if(!globalReady)throw Error('Global chat is not connected');const status=await chatChannel.send({type:'broadcast',event:'chat',payload:{sender_id:myId,nickname:myNickname,emoji:myEmoji,content}});if(status!=='ok')throw Error('Message not sent');appendChat(myId,myNickname,myEmoji,content);showBubble(myId,content);}else{if(!dmReady||!uuidPattern.test(to))throw Error('Private chat is unavailable');const {error}=await supabaseClient.from('private_messages').insert({sender_id:authId,recipient_id:to,sender_name:myNickname,recipient_name:players[to]?.nick||people.get(to)||'Guest',content});if(error)throw error;await loadPrivate();}input.value='';}catch(e){chatNotice='Could not send. Try again.';console.warn(e);}finally{sending=false;renderChat();}}
+function showBubble(playerId,text){const entry=players[playerId];if(!entry)return;entry.el.querySelector('.chat-bubble')?.remove();clearTimeout(bubbleTimers[playerId]);const b=document.createElement('div');b.className='chat-bubble';b.textContent=text;entry.em.appendChild(b);bubbleTimers[playerId]=setTimeout(()=>b.remove(),BUBBLE_TTL);}
+window.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{chatNotice='';setChatMode(b.dataset.chat);});document.getElementById('dm-recipient').onchange=e=>{recipient=e.target.value;chatNotice='';renderChat();};document.getElementById('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});setChatMode('private');});
