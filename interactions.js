@@ -11,6 +11,7 @@ function closeAllPopups() {
   activeActivity=null;
   standUp();setActivityPose('idle');
   Object.keys(keysDown).forEach(k=>keysDown[k]=false);
+  if(players[myId])roomFocus();
 }
 function closeBook() {
   setActivityPose('idle');

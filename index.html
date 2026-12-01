@@ -43,7 +43,7 @@
 
 <div id="app">
   <main id="game-column"><div id="pub-room" tabindex="0">
-    <canvas id="pub-canvas"></canvas><div id="camera-controls" aria-label="Camera controls"><button onclick="changeView(-Math.PI/8)" title="Rotate left">↶</button><button onclick="changeView(Math.PI/8)" title="Rotate right">↷</button><button onclick="changeView(0,0,-.1)" title="Lower camera">↓</button><button onclick="changeView(0,0,.1)" title="Raise camera">↑</button><button onclick="changeView(0,-.15)" title="Zoom out">−</button><button onclick="changeView(0,.15)" title="Zoom in">+</button><button onclick="resetView()" title="Reset camera">Reset</button></div>
+    <canvas id="pub-canvas"></canvas><section id="keyboard-help" hidden role="dialog" aria-label="Keyboard controls"><header><strong>Keyboard controls</strong><button type="button" onclick="toggleKeyboardHelp()">Close (Esc)</button></header><dl><dt>WASD / arrows</dt><dd>Walk relative to camera</dd><dt>E</dt><dd>Interact with nearby or selected station</dd><dt>F / Shift+F</dt><dd>Cycle stations forward / backward</dd><dt>1–9</dt><dd>Bar, Games, Library, Board, Music, Brew, Corner table, Hearth, Barrel</dd><dt>Space</dt><dd>Sit here / stand</dd><dt>Q / R</dt><dd>Rotate camera left / right</dd><dt>Z / X</dt><dd>Tilt camera</dd><dt>+ / − / 0</dt><dd>Zoom in / out / reset</dd><dt>J / T</dt><dd>Journal / chat</dd><dt>Tab / Shift+Tab</dt><dd>Navigate controls</dd><dt>Enter / Space</dt><dd>Activate focused control</dd><dt>Esc</dt><dd>Close activity and return to world</dd></dl></section><div id="keyboard-prompt" aria-hidden="true"></div><div id="camera-controls" aria-label="Camera controls"><button onclick="changeView(-Math.PI/8)" title="Rotate left">↶</button><button onclick="changeView(Math.PI/8)" title="Rotate right">↷</button><button onclick="changeView(0,0,-.1)" title="Lower camera">↓</button><button onclick="changeView(0,0,.1)" title="Raise camera">↑</button><button onclick="changeView(0,-.15)" title="Zoom out">−</button><button onclick="changeView(0,.15)" title="Zoom in">+</button><button onclick="resetView()" title="Reset camera">Reset</button></div>
     <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Walk to a station to interact</small></div>
 
     <!-- BAR POPUP -->
@@ -88,7 +88,7 @@
     </div>
 
 
-  </div><footer id="game-hud"><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button data-place="cauldron">✦ Brew</button><button onclick="toggleFloorSit()" title="Sit here or stand up">Sit / Stand</button><button id="journal-toggle">✦ Journal</button></nav><div id="move-hint"><span id="navigation-status" role="status">Ready • choose an activity</span><small>WASD / arrows • Click to walk • Double-click floor to sit • Esc to cancel</small></div></footer></main>
+  </div><footer id="game-hud"><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button data-place="cauldron">✦ Brew</button><button onclick="toggleFloorSit()" title="Sit here or stand up">Sit / Stand</button><button id="journal-toggle">✦ Journal</button><button type="button" onclick="toggleKeyboardHelp()">Keys (?)</button></nav><div id="move-hint"><span id="navigation-status" role="status">Ready • choose an activity</span><small>WASD / arrows · E interact · F select · Space sit · ? controls</small></div></footer></main>
 
   <aside id="sidebar"><section id="player-card"><div id="profile-sprite"></div><div><strong id="profile-name">Traveler</strong><small id="profile-role">Find your bug persona</small></div></section><div class="roster-title">ONLINE • Select a player to whisper</div><div id="presence-list" aria-label="Online players"></div>
     <div id="sidebar-header">TAVERN CHAT <small id="chat-status">Connecting to chat…</small></div><div id="chat-tabs" role="group" aria-label="Chat channel"><button data-chat="global">Global</button><button data-chat="private" class="active">Private</button></div><div id="dm-picker"><label for="dm-recipient">Conversation</label><select id="dm-recipient"><option value="">Choose a player</option></select></div><div id="chat-scope">Only you and your recipient can read private messages.</div>
@@ -108,6 +108,7 @@
 <script src="interactions.js"></script>
 <script src="windows.js"></script>
 <script src="bug-models.js"></script>
+<script src="keyboard.js"></script>
 <script>
   const QUIZ = {
     question: 'What best describes your coding style?',

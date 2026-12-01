@@ -171,11 +171,14 @@ function setupInput() {
   document.getElementById('pub-room').focus();
 
   window.addEventListener('keydown', e => {
+    if(handleGameKey(e))return;
+    if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
     if (e.target === document.getElementById('chat-input')) return;
     if (e.target === document.getElementById('board-input')) return;
     if (e.target.matches?.('input,textarea,button,select,iframe,[contenteditable]')) return;
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)) e.preventDefault();
-    keysDown[e.key] = true;
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key))return;
+    keyboardStation=null;keysDown[e.key] = true;
   });
   window.addEventListener('keyup', e => { keysDown[e.key] = false; });
 
@@ -185,7 +188,7 @@ function setupInput() {
   // movement loop
   (function loop(now = performance.now()) {
     const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
-    const locked=!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
+    const locked=!document.getElementById('keyboard-help').hidden||!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
     let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
     if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=dy/camera.tilt;dx=u*c+v*s;dy=-u*s+v*c;}
