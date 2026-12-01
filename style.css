@@ -411,3 +411,5 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 #current-area{font-weight:600;letter-spacing:.03em}#camera-controls{flex-wrap:wrap;max-width:70%}
 
 .first-person #pub-canvas{cursor:crosshair} .first-person::after{content:'+';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e9d8ad;font:19px monospace;pointer-events:none;z-index:4}#pov-mode{min-width:82px}
+
+#camera-controls .first-only{display:none} .first-person #camera-controls .first-only{display:inline-flex}.first-person #keyboard-prompt{bottom:12px}.first-person .room-banner small{font-size:11px}

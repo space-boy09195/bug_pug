@@ -3,20 +3,21 @@ let keyboardStation=null,keyboardSelectionUntil=0;
 function roomFocus(){document.getElementById('pub-room').focus({preventScroll:true});}
 function keyboardStationList(){return [...OBJECTS].sort((a,b)=>distanceToObject(a)-distanceToObject(b));}
 function nearestStation(){return keyboardStationList()[0];}
-function keyboardPrompt(){const selected=keyboardStation&&performance.now()<keyboardSelectionUntil?OBJECTS.find(o=>o.id===keyboardStation):null;return selected||((nearestStation()&&distanceToObject(nearestStation())<=2.4)?nearestStation():null);}
+function keyboardPrompt(){const selected=keyboardStation&&performance.now()<keyboardSelectionUntil?OBJECTS.find(o=>o.id===keyboardStation):null;return selected||(pov==='first'?aimedStation():null)||((nearestStation()&&distanceToObject(nearestStation())<=2.4)?nearestStation():null);}
 function cycleStation(reverse){const list=keyboardStationList();if(!list.length)return;const current=list.findIndex(o=>o.id===keyboardStation);const next=current<0?(reverse?list.length-1:0):(current+(reverse?-1:1)+list.length)%list.length;keyboardStation=list[next].id;keyboardSelectionUntil=performance.now()+15000;navNotice('Selected: '+list[next].label.replace(/^\S+\s/,'')+' • E to interact');}
 function activeWindow(){return [...document.querySelectorAll('#pub-room .floating-window')].find(el=>!el.hidden&&getComputedStyle(el).display!=='none');}
 function toggleKeyboardHelp(){const p=document.getElementById('keyboard-help');p.hidden=!p.hidden;if(!p.hidden){cancelWalk();Object.keys(keysDown).forEach(k=>keysDown[k]=false);p.querySelector('button').focus();}else roomFocus();}
 function handleGameKey(e){
  if(!players[myId]||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return false;
  const k=e.key.toLowerCase(),target=e.target,typing=target.matches?.('input,textarea,select,iframe,[contenteditable]:not([contenteditable="false"])'),button=target.closest?.('button,a,[role="button"]');
- if(k==='escape'){document.getElementById('keyboard-help').hidden=true;keyboardStation=null;roomFocus();return false;}
+ if(k==='escape'){if(pov==='first')setLookPaused(true);document.getElementById('keyboard-help').hidden=true;keyboardStation=null;roomFocus();return false;}
  if(typing)return false;
  if(k==='tab')return false;
  if(button&&(k==='enter'||k===' '||k.startsWith('arrow')))return false;
  const panel=activeWindow(),help=!document.getElementById('keyboard-help').hidden;
  if(help)return false;
  if(k==='?'||k==='f1'){e.preventDefault();if(!e.repeat)toggleKeyboardHelp();return true;}
+ if(k==='l'&&pov==='first'){e.preventDefault();if(!e.repeat)setLookPaused(!mouseLookPaused);return true;}
  if(k==='v'){e.preventDefault();if(!e.repeat)cyclePOV();return true;}
  if(k==='m'){e.preventDefault();if(!e.repeat)toggleOverview();return true;}
  if(k==='q'||k==='r'||k==='z'||k==='x'||k==='+'||k==='='||k==='-'||k==='0'){e.preventDefault();if(k==='q')changeView(-Math.PI/12);else if(k==='r')changeView(Math.PI/12);else if(k==='z')changeView(0,0,-.06);else if(k==='x')changeView(0,0,.06);else if(k==='0')resetView();else changeView(0,k==='-'?-.10:.10);return true;}
