@@ -32,7 +32,7 @@ async function initPub() {
   try{const saved=localStorage.getItem('bugpub.guestId');if(saved&&/^bug_[a-z0-9-]{8,80}$/i.test(saved))myId=saved;else localStorage.setItem('bugpub.guestId',myId);}catch{}
   myX = (25+Math.random()*2)/WX;
   myY = (16+Math.random()*2)/WY;
-  const restored=restoreUpdatePosition();if(restored){myX=restored.x;myY=restored.y;window.addEventListener('bugpub-camera-ready',()=>restoreCameraState(restored),{once:true});}
+  const restored=restoreUpdatePosition();if(restored&&!blocked(restored.x,restored.y)){myX=restored.x;myY=restored.y;window.addEventListener('bugpub-camera-ready',()=>restoreCameraState(restored),{once:true});}
 
   // Input starts after registration to avoid moving before identity is resolved.
   loadingStage(40,'Building the tavern…','Preparing room geometry, lighting and camera.','World');await loadingPaint();initCanvas();
@@ -142,8 +142,8 @@ function hop(id) {
 
 /* Activity pose and short gestures are visual-only, never carry chat content. */
 const POSES=new Set(['idle','sitting','playing','reading','listening','brewing','writing','warming']);
-const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand','jump','dance','dance_goofy','dance_robot','dance_twerk','dance_chicken','dance_disco','dance_moonwalk','dance_worm','wave','clap','laugh','shrug','sleep','sing']);
-const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300,jump:650,dance:8200,dance_goofy:8200,dance_robot:8200,dance_twerk:8200,dance_chicken:8200,dance_disco:8200,dance_moonwalk:8200,dance_worm:8200,wave:2400,clap:2600,laugh:2500,shrug:2000,sleep:5500,sing:4200};
+const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand','jump','dart_throw','rune_flip','fish_cast','fish_reel','fish_catch','dance','dance_goofy','dance_robot','dance_twerk','dance_chicken','dance_disco','dance_moonwalk','dance_worm','wave','clap','laugh','shrug','sleep','sing']);
+const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300,jump:650,dart_throw:1050,rune_flip:650,fish_cast:6100,fish_reel:1100,fish_catch:1800,dance:8200,dance_goofy:8200,dance_robot:8200,dance_twerk:8200,dance_chicken:8200,dance_disco:8200,dance_moonwalk:8200,dance_worm:8200,wave:2400,clap:2600,laugh:2500,shrug:2000,sleep:5500,sing:4200};
 const FOOD_PROPS=new Set(['☕','🍵','🍺','🥨','🥪','🍕']);
 let activityChannel=null,activityReady=false;
 function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture,item:gesture?players[myId]?.gestureItem||null:null,seat:players[myId]?.seat||null,freeSit:players[myId]?.freeSit||null,direction:players[myId]?.direction||'down',heading:players[myId]?.targetHeading??0}}).catch(()=>{});}

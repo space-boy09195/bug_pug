@@ -1,0 +1,11 @@
+/* Expanded courtyard and stair-linked upper level. */
+let queuedFloorActivity=null;
+function travelStairs(id){const next=queuedFloorActivity;queuedFloorActivity=null;closeAllPopups();cancelWalk();const up=id==='stairsUp';myX=43/WX;myY=(up?39:16.5)/WY;moveSelf();const p=players[myId];if(p){p.standFrom=null;p.prevDisplay=null;p.displayPos=[myX,myY];}recordVisit(id);navNotice(up?'Second floor • Upstairs lounge':'First floor • Main tavern');if(next){const o=OBJECTS.find(v=>v.id===next);if(o)requestActivity(o);}}
+function drawExpansionStation(o){if(!o.id.startsWith('stairs'))return false;const {x,y,w,h,id}=o;for(let i=0;i<8;i++){const z=id==='stairsUp'?(i+1)*.25:(8-i)*.25;box3(x+.15,y+i*h/8,w-.30,h/8,z,ART.oak,id);}for(const X of [x+.08,x+w-.20])for(let i=0;i<4;i++)box3(X,y+i*.85,.12,.12,.9+i*.38,ART.oak,id);return true;}
+function drawExpansion(){
+artQuad(53,.25,22.7,33.4,.060,'#57734c');for(let y=1;y<34;y++)for(let x=53;x<76;x++)if(artNoise(x,y)>.40)artQuad(x+.08,y+.08,.78,.78,.061,artTint('#658151',.84+artNoise(x,y)*.27));artQuad(52,15.4,23.8,3.0,.064,'#baa481');artQuad(60,3,2.3,28,.065,'#ad9979');for(let i=0;i<12;i++)artQuad(60.2,3+i*2.2,1.85,1.7,.067,artTint('#c1b08c',.88+artNoise(i,9)*.18));
+for(const [x,y] of [[54,2],[73,2],[73,7],[74,13],[73,25],[55,31],[70,32]]){artCylinder(x,y,.06,.22,1.25,'#765139',null,8);artCylinder(x,y,1.05,.95,.9,'#45683d',null,9,.62);artCylinder(x,y,1.65,.68,.85,'#729253',null,9,.12);}
+for(const [x,y] of [[55,15],[71,15],[60,30],[60,3]]){box3(x-.12,y-.12,.24,.24,1.3,ART.oak);artLantern(x,y,1.33);}
+for(let i=0;i<8;i++){const x=54+i*2.8;box3(x,33,.15,.15,.8,ART.oak);if(i<7)box3(x,33.04,2.8,.08,.12,ART.oak,null,.57);}
+artQuad(.15,35.6,51.5,14.1,.062,'#674b32');artPlankTop(.3,35.8,51.1,13.8,.065);for(const [x,y,col] of [[4,37,'#68504e'],[25,37,'#4c6250']]){artQuad(x,y,17,10,.067,col);artQuad(x+.12,y+.12,16.76,.10,.068,'#b69b69');artQuad(x+.12,y+9.78,16.76,.10,.068,'#b69b69');}for(const [x,y,w,h] of [[.1,35.7,44.5,.25],[48.3,35.7,3.4,.25],[.1,35.7,.25,14]]){const start=worldFaces.length;box3(x,y,w,h,2.6,ART.oak);worldFaces.slice(start).forEach(f=>f.wall='north');}for(const [x,y] of [[3,36.5],[23,36.5],[42,36.5],[3,48],[23,48],[42,48]])artLantern(x,y,1.9);
+}
