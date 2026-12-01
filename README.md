@@ -108,3 +108,5 @@ Tavern layout v25: enclosed stair alcoves, furniture aligned by activity zone, d
 V26: upstairs stairwell descends below floor through a cutout; both upstairs sofas are interactive two-seat objects with independent occupancy, approach points and facing. Stair transfer still uses level transition.
 
 V27: enclosed second-floor timber/plaster walls, fitted window panels, wall-mounted lanterns and supported pendant fixtures, pitched roof and beam ceiling visible from upstairs first-person view; automatic cutaway for third-person and overhead. Lighting uses existing baked face illumination, not dynamic shadows.
+
+V28 adds first-floor ceiling with underside and joists, pendant fixtures, courtyard-facing timber facade and gabled tiled roof with decorative upper-storey dormer, plus layered sky and distant mountain scenery. Exterior shell is visible from outdoor perspective; indoor first-person sees ceiling, overhead/activity views remain cutaway. Actual upstairs is still a separate playable map section; dormer is visual only.
