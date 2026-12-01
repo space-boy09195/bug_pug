@@ -125,7 +125,6 @@ function drawRoom() {
   drawCandle(4.8,5);drawCandle(26,5);drawCandle(5,15);drawCandle(26,16);
   drawRoomLabels();
   drawAmbientLight();
-  if(walkTarget){const pts=[walkTarget,...route];ctx.save();ctx.strokeStyle='#eac58a99';ctx.lineWidth=2;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(myX*W/100,myY*H/100);pts.forEach(p=>ctx.lineTo(p.x*W/100,p.y*H/100));ctx.stroke();ctx.restore();}
 
   if (hoveredObj) {
     ctx.fillStyle = 'rgba(180,143,224,.08)';
