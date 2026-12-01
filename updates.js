@@ -1,5 +1,5 @@
 /* Detect deployed builds; defer reload until a safe, idle moment. */
-const BUILD_VERSION='2026-12-01-activity-camera-03';
+const BUILD_VERSION='2026-12-01-startup-fix-04';
 let pendingBuild=null,checkingBuild=false,lastInputAt=Date.now(),reloadStarted=false;
 const UPDATE_STATE='bugpub.update-state.v1';
 function noteInput(){lastInputAt=Date.now();}
