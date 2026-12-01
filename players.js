@@ -35,7 +35,7 @@ async function initPub() {
   const restored=restoreUpdatePosition();if(restored){myX=restored.x;myY=restored.y;window.addEventListener('bugpub-camera-ready',()=>restoreCameraState(restored),{once:true});}
 
   // Input starts after registration to avoid moving before identity is resolved.
-  initCanvas();
+  loadingStage(40,'Building the tavern…','Preparing room geometry, lighting and camera.','World');await loadingPaint();initCanvas();
 
   if (SUPABASE_URL === 'YOUR_SUPABASE_PROJECT_URL') {
     addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
@@ -48,18 +48,18 @@ async function initPub() {
   try {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
-    await initChatIdentity();
+    loadingStage(58,'Connecting to the tavern…','Checking your guest identity.','Server');await loadingPaint();await boundedStartup(initChatIdentity(),'Guest authentication');
     // load existing players
-    const { data: existing, error: readError } = await supabaseClient.from('players').select('*').gte('updated_at', new Date(Date.now()-90000).toISOString());
+    const { data: existing, error: readError } = await boundedStartup(supabaseClient.from('players').select('*').gte('updated_at', new Date(Date.now()-90000).toISOString()),'Player list');
     if (readError) throw readError;
     if (existing) existing.forEach(p => {
       if (p.id !== myId) addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
     });
 
     // register self
-    const { error: joinError } = await supabaseClient.from('players').upsert({
+    loadingStage(72,'Finding your place…','Registering your character in the room.','Presence');await loadingPaint();const { error: joinError } = await boundedStartup(supabaseClient.from('players').upsert({
       id: myId, nickname: myNickname, emoji: myEmoji, x: myX, y: myY, updated_at: new Date().toISOString()
-    });
+    }),'Player registration');
     if (joinError) throw joinError;
 
     // realtime subscriptions
@@ -67,7 +67,7 @@ async function initPub() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, onPlayerChange)
       .subscribe(status => connectionStatus(status === 'SUBSCRIBED' ? 'Live' : 'Reconnecting…'));
 
-    await connectChat();
+    loadingStage(85,'Opening social features…','Connecting chat and multiplayer activities.','Chat');await loadingPaint();await boundedStartup(connectChat(),'Chat connection');
     connectActivityAnimations();
 
     // subscribe to notice board
@@ -95,13 +95,13 @@ async function initPub() {
     sysMsg(`🍺 ${myNickname} scuttled into the pub!`);
   } catch (err) {
     console.error('Supabase connection error:', err);
-    if (supabaseClient) await supabaseClient.removeAllChannels();
+    loadingStage(90,'Starting offline mode…','The server is unavailable or slow. You can still explore locally.','Offline fallback');await loadingPaint();const failedClient=supabaseClient;supabaseClient=null;if(failedClient)try{await boundedStartup(failedClient.removeAllChannels(),'Connection cleanup',2000);}catch{}
     supabaseClient = null;
     connectionStatus('Offline mode');
     sysMsg('⚠️ Could not connect to Supabase. Running in demo mode.');
   }
 
-  addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
+  loadingStage(96,'Finishing setup…','Spawning your character and enabling movement.','Character spawn');await loadingPaint();addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
   updateCount(Object.keys(players).length);
   setupInput();
 }
