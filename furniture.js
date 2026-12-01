@@ -9,3 +9,11 @@ else if(id==='fire'){addArtLight(x+w/2,y+h*.55,.7,'#ffae59',1.7);box3(x+.9,y+h*.
 else if(id==='music'){artCylinder(x+w*.5,y+h*.5,1.65,.36,.06,'#b18b55',id,10);artCylinder(x+w*.5,y+h*.5,1.71,.12,.20,'#52463e',id,8);artLantern(x+.46,y+h-.65,1.55,id);}
 else if(id==='barrel'){/* fitted iron hoops on existing barrel footprint */box3(x+.28,y+.28,w-.56,h-.46,.08,ART.iron,id,.34);box3(x+.28,y+.28,w-.56,h-.46,.08,ART.iron,id,.97);}
 }
+
+function artStationFinish(o){const {x,y,w,h,id}=o;if(id==='bar'){for(let i=0;i<Math.floor(w/.9);i++){const X=x+.16+i*.9;box3(X,y+1.835,.68,.035,.69,['#976d44','#855b37','#69462f'],id,.14);box3(X+.07,y+1.875,.54,.018,.52,ART.oak,id,.22);}box3(x-.06,y+1.98,w+.12,.08,.10,ART.brass,id,1.07);}
+else if(id==='shelf'){for(const X of [x+.04,x+w-.18])box3(X,y+h-.21,.14,.17,2.14,ART.oak,id);box3(x-.025,y+h-.25,w+.05,.28,.14,ART.oak,id,2.13);}
+else if(id==='board'){for(let i=0;i<3;i++)for(let j=0;j<3;j++){const X=x+.29+i*.86,Z=1.20+j*.13;face([[X,y+.274,Z],[X+.38,y+.274,Z],[X+.38,y+.274,Z+.025],[X,y+.274,Z+.025]],'#9f825c',id);}}
+else if(id==='cauldron'){const cx=x+w/2,cy=y+h/2;for(let i=0;i<8;i++){const a=i*Math.PI/4;artCylinder(cx+Math.cos(a)*.90,cy+Math.sin(a)*.90,1.08,.055,.07,'#b9a16f',id,5);}for(const s of [-1,1]){box3(cx+s*.98-.08,cy-.29,.16,.58,.10,ART.iron,id,.92);box3(cx+s*1.12-.07,cy-.29,.14,.58,.12,ART.iron,id,.92);}}
+else if(id==='fire'){for(let k=0;k<3;k++)for(let i=0;i<2;i++){const X=x+.04+i*(w-.55),Z=.37+k*.48;box3(X,y+h*.7+.006,.47,.025,.025,ART.stone,id,Z);}}
+else if(id.startsWith('table')){const ty=y+.45,d=h*.64;for(const X of [x+.08,x+w-.16])for(const Y of [ty+.09,ty+d-.17])artCylinder(X+.04,Y+.04,1.052,.055,.025,'#b99b63',id,6);if(id==='table5'){box3(x+w*.50-.27,ty+.40,.54,.38,.09,['#a78c60','#75603f','#50442f'],id,1.07);artQuad(x+w*.50-.24,ty+.42,.48,.34,1.165,'#d7c7a0',id);}}
+}

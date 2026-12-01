@@ -422,3 +422,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 #activity-camera-toggle{white-space:nowrap}#activity-camera-toggle[aria-pressed=false]{opacity:.72}
 
 .first-person.activity-shot::after{display:none}
+
+/* Classic RPG UI: restrained bronze borders, readable controls, less chrome. */
+#camera-controls{gap:4px;padding:5px;border:1px solid #8c7350;background:#2c251de8;border-radius:4px}#camera-controls button{min-height:29px;padding:4px 8px;font:600 11px system-ui}#tavern-tools{gap:6px}#tavern-tools button{min-height:33px;font:600 12px system-ui}#sidebar{border-left:1px solid #766044}#player-card{background:#3a3024;border-bottom:1px solid #80664a}.room-banner{background:#28231cde;border:1px solid #92764f;border-radius:3px;padding:6px 10px}.room-banner small{color:#bdab8e}#pub-room .floating-window .activity-header h3{font-family:Georgia,serif;letter-spacing:.02em;color:#f0d8a8}#pub-room .floating-window .menu-item{background:#44372b;border:1px solid #866d4a;color:#e9d7b6}#pub-room .floating-window .menu-item:hover{background:#5a4632;border-color:#c19a61}#pub-room .floating-window .activity-kicker{color:#bda27c}#pub-room .floating-window .activity-content h4{color:#d6bb88}.activity-feedback{color:#d6c4a3}#navigation-status{color:#dec69c}#move-hint small{color:#b9a78a}

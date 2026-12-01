@@ -11,7 +11,7 @@ function bugModelFaces(p,now){
  const world=([x,y,z])=>[origin[0]+x*c+y*s,origin[1]-x*s+y*c,origin[2]+z];
  const face=(v,color)=>faces.push({v:v.map(world),color});
  const shade=(hex,m)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*m)).toString(16).padStart(2,'0')).join('');
- function gem(cx,cy,cz,rx,ry,rz,col,n=8){const rings=[-.65,.1,.72].map((z,j)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n,scale=[.72,1,.65][j];return [cx+rx*scale*Math.cos(a),cy+ry*scale*Math.sin(a),cz+rz*z]}));for(let k=0;k<2;k++)for(let i=0;i<n;i++){const j=(i+1)%n;face([rings[k][i],rings[k][j],rings[k+1][j]],shade(col,.72+.28*Math.cos(i*2*Math.PI/n-.8)+k*.13));face([rings[k][i],rings[k+1][j],rings[k+1][i]],shade(col,.84+.18*Math.cos(i*2*Math.PI/n-.8)+k*.1));}face(rings[0],shade(col,.65));face(rings[2],shade(col,1.22));}
+ function gem(cx,cy,cz,rx,ry,rz,col,n=8){const rings=[-.65,.1,.72].map((z,j)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n,scale=[.72,1,.65][j];return [cx+rx*scale*Math.cos(a),cy+ry*scale*Math.sin(a),cz+rz*z]}));for(let k=0;k<2;k++)for(let i=0;i<n;i++){const j=(i+1)%n;face([rings[k][i],rings[k][j],rings[k+1][j]],shade(col,.77+.18*Math.cos(i*2*Math.PI/n-.8)+k*.10));face([rings[k][i],rings[k+1][j],rings[k+1][i]],shade(col,.84+.18*Math.cos(i*2*Math.PI/n-.8)+k*.1));}face(rings[0],shade(col,.65));face(rings[2],shade(col,1.08));}
  function rod(a,b,r,col){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz)||1;const u=Math.hypot(dx,dy)>.0001?[-dy/Math.hypot(dx,dy),dx/Math.hypot(dx,dy),0]:[1,0,0],v=[dy*u[2]-dz*u[1],dz*u[0]-dx*u[2],dx*u[1]-dy*u[0]].map(x=>x/len);const ring=q=>Array.from({length:5},(_,i)=>q.map((x,j)=>x+r*(u[j]*Math.cos(i*2*Math.PI/5)+v[j]*Math.sin(i*2*Math.PI/5))));const A=ring(a),B=ring(b);for(let i=0;i<5;i++)face([A[i],A[(i+1)%5],B[(i+1)%5],B[i]],shade(col,.75+i*.11));face(B,col);}
  const type=p.emoji,roach=type==='🪳',butterfly=type==='🦋',bee=type==='🐝',ant=type==='🐜',worm=type==='🐛';
  if(worm){for(let i=0;i<5;i++){const y=-.66+i*.27,zz=base*.72+.045*Math.sin(phase-i*.8)*walk;gem(0,y,zz,.25,.23,.24,i%2?palette[1]:palette[2],6);for(const side of [-1,1])rod([side*.14,y,zz],[side*.27,y+.07*Math.sin(phase+i),.04],.045,palette[3]);}}
@@ -41,3 +41,5 @@ function bugModelFaces(p,now){
  else if(p.pose==='playing'||p.pose==='warming'){for(const side of [-1,1])arm(side,[side*.22,hy+.22,base+.13+(p.pose==='warming'?.025*Math.sin(now/180):0)]);}
  return faces;
 }
+
+function characterShadowFaces(p,now){if(p.seat)return [];const a=playerAnchor(p,now),h=p.heading||0,c=Math.cos(h),s=Math.sin(h);return [{color:'#5b5142',v:Array.from({length:12},(_,i)=>{const t=i*Math.PI/6,x=Math.cos(t)*.46,y=Math.sin(t)*.63;return [a[0]+x*c+y*s,a[1]-x*s+y*c,.068];})}];}
