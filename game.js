@@ -66,7 +66,7 @@ function drawStatic(){hitFaces=[];flames=[];artLights=[];const W=canvas.width,H=
  const westStart=worldFaces.length;box3(-.32,0,.32,ROWS,1.7,STONE);for(let i=0;i<ROWS;i+=3)box3(-.36,i,.42,.12,1.76,DARK);worldFaces.slice(westStart).forEach(f=>f.wall='west');
  for(const [x,y,w,d] of ROOM_WALLS){const begin=worldFaces.length;box3(x,y,w,d,3.25,['#b5a58b','#8a7964','#726353']);for(let z=.72;z<3.1;z+=.75)box3(x-.015,y-.015,w+.03,d+.03,.045,['#72634e','#71624f','#655746'],null,z);box3(x-.05,y-.05,w+.1,d+.1,.13,DARK,null,3.25);worldFaces.slice(begin).forEach(f=>f.partition=true);const low=worldFaces.length;box3(x,y,w,d,.12,['#a18d71','#6d5b46','#61513e']);worldFaces.slice(low).forEach(f=>f.partition=true);}
  for(const [x,y] of [[12,14.2],[40,14.2],[12,19.8],[40,19.8]]){box3(x-2.08,y-.3,.28,.6,3.4,DARK);box3(x+1.8,y-.3,.28,.6,3.4,DARK);box3(x-2.08,y-.3,4.16,.6,.34,WOOD,null,3.06);}
- artRoomFloor();artMasonry();artRoomTrim();artInteriorFinish();for(const o of OBJECTS){drawStation(o);artDecorStation(o);artStationFinish(o);}
+ artRoomFloor();artMasonry();artRoomTrim();artInteriorFinish();artGrandHall();for(const o of OBJECTS){drawStation(o);artDecorStation(o);artStationFinish(o);}
 }
 function inside(p,points){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
 function pointer(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}

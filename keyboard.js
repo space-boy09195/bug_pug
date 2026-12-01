@@ -18,6 +18,7 @@ function handleGameKey(e){
  if(help)return false;
  if(k==='?'||k==='f1'){e.preventDefault();if(!e.repeat)toggleKeyboardHelp();return true;}
  if(k==='l'&&pov==='first'){e.preventDefault();if(!e.repeat)setLookPaused(!mouseLookPaused);return true;}
+ if(k==='b'){e.preventDefault();if(!e.repeat)toggleEmoteMenu();return true;}
  if(k==='c'){e.preventDefault();if(!e.repeat)toggleActivityCamera();return true;}
  if(k==='v'){e.preventDefault();if(!e.repeat)cyclePOV();return true;}
  if(k==='m'){e.preventDefault();if(!e.repeat)toggleOverview();return true;}

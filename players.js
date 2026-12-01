@@ -142,8 +142,8 @@ function hop(id) {
 
 /* Activity pose and short gestures are visual-only, never carry chat content. */
 const POSES=new Set(['idle','sitting','playing','reading','listening','brewing','writing','warming']);
-const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand']);
-const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300};
+const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand','dance','wave','clap','laugh','shrug','sleep','sing']);
+const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300,dance:4200,wave:2400,clap:2600,laugh:2500,shrug:2000,sleep:5500,sing:4200};
 const FOOD_PROPS=new Set(['☕','🍵','🍺','🥨','🥪','🍕']);
 let activityChannel=null,activityReady=false;
 function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture,item:gesture?players[myId]?.gestureItem||null:null,seat:players[myId]?.seat||null,freeSit:players[myId]?.freeSit||null,direction:players[myId]?.direction||'down',heading:players[myId]?.targetHeading??0}}).catch(()=>{});}
@@ -189,11 +189,11 @@ function setupInput() {
   // movement loop
   (function loop(now = performance.now()) {
     const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
-    const locked=!document.getElementById('keyboard-help').hidden||!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
+    const locked=!document.getElementById('emote-menu').hidden||!document.getElementById('keyboard-help').hidden||!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
     let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
     if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=pov==='overhead'?dy/camera.tilt:dy;if(pov==='third'&&(u||v>0)){const self=players[myId];if(self)self.chaseHoldUntil=now+260;}dx=u*c+v*s;dy=-u*s+v*c;}
-    if(!locked&&(dx||dy)){endActivityCamera();if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/WX,y=myY+dy/length*.085*dt/WY;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy){moveSelf();if(pov==='first'){const self=players[myId];if(self)self.targetHeading=camera.angle-Math.PI;}}}
+    if(!locked&&(dx||dy)){endActivityCamera();if(seatedAt){standUp();}const self=players[myId];if(self&&Object.hasOwn(SOCIAL_EMOTES,self.gesture)){self.gesture=null;self.gestureUntil=0;sendActivity(self.pose||'idle',null);}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/WX,y=myY+dy/length*.085*dt/WY;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy){moveSelf();if(pov==='first'){const self=players[myId];if(self)self.targetHeading=camera.angle-Math.PI;}}}
     else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);
   })();
