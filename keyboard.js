@@ -10,7 +10,7 @@ function toggleKeyboardHelp(){const p=document.getElementById('keyboard-help');p
 function handleGameKey(e){
  if(!players[myId]||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return false;
  const k=e.key.toLowerCase(),target=e.target,typing=target.matches?.('input,textarea,select,iframe,[contenteditable]:not([contenteditable="false"])'),button=target.closest?.('button,a,[role="button"]');
- if(k==='escape'){if(pov==='first')setLookPaused(true);document.getElementById('keyboard-help').hidden=true;keyboardStation=null;roomFocus();return false;}
+ if(k==='escape'){if(!document.getElementById('minimap-panel').hidden){e.preventDefault();toggleMinimap(false);return true;}if(pov==='first')setLookPaused(true);document.getElementById('keyboard-help').hidden=true;keyboardStation=null;roomFocus();return false;}
  if(typing)return false;
  if(k==='tab')return false;
  if(button&&(k==='enter'||k===' '||k.startsWith('arrow')))return false;
@@ -21,7 +21,7 @@ function handleGameKey(e){
  if(k==='b'){e.preventDefault();if(!e.repeat)toggleEmoteMenu();return true;}
  if(k==='c'){e.preventDefault();if(!e.repeat)toggleActivityCamera();return true;}
  if(k==='v'){e.preventDefault();if(!e.repeat)cyclePOV();return true;}
- if(k==='m'){e.preventDefault();if(!e.repeat)toggleOverview();return true;}
+ if(k==='m'){e.preventDefault();if(!e.repeat)toggleMinimap();return true;}
  if(k==='q'||k==='r'||k==='z'||k==='x'||k==='+'||k==='='||k==='-'||k==='0'){e.preventDefault();if(k==='q')changeView(-Math.PI/12);else if(k==='r')changeView(Math.PI/12);else if(k==='z')changeView(0,0,-.06);else if(k==='x')changeView(0,0,.06);else if(k==='0')resetView();else changeView(0,k==='-'?-.10:.10);return true;}
  if(panel||activeActivity){return false;}
  if(k==='f'){e.preventDefault();if(!e.repeat)cycleStation(e.shiftKey);return true;}
