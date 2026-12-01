@@ -93,6 +93,6 @@ for(const X of [8,19,30,41]){const Y=43.5;box3(X-.045,Y-.045,.09,.09,.79,ART.iro
 // Tag all roof geometry for automatic cutaway; ceiling beams also disappear in overhead.
 const start=worldFaces.length;box3(-.08,35.42,52.48,14.66,.15,['#8e6542','#765333','#5d412c'],null,4.45);face([[0,35.5,4.45],[0,50,4.45],[52,50,4.45],[52,35.5,4.45]],'#92704e');for(let X=1;X<52;X+=3.5)box3(X,35.85,.20,13.80,.25,ART.oak,null,4.16);box3(.35,42.55,51.65,.28,.28,ART.oak,null,4.12);
 const x0=-.40,x1=52.65,y0=35.10,y1=50.4,mid=(y0+y1)/2,eave=4.62,ridge=6.4;
-for(const [ya,yb,za,zb] of [[y0,mid,eave,ridge],[mid,y1,ridge,eave]]){stairPrism(x0,x1,ya,yb,za,zb,.14,null,['#714d3b','#50382c','#51382d']);for(let X=x0;X<x1;X+=.82){const xx=Math.min(x1,X+.77);stairPrism(X,xx,ya,yb,za+.02,zb+.02,.06,null,[artTint('#865a44',.86+artNoise(X,ya)*.22),'#5c4032','#644633']);}}
+for(const [ya,yb,za,zb] of [[y0,mid,eave,ridge],[mid,y1,ridge,eave]])stairPrism(x0,x1,ya,yb,za,zb,.14,null,['#714d3b','#50382c','#51382d']);
 for(const X of [x0,x1])face([[X,y0,eave],[X,y1,eave],[X,mid,ridge]],'#9d7955');box3(x0,mid-.10,x1-x0,.20,.16,ART.oak,null,ridge-.01);worldFaces.slice(start).forEach(f=>f.upperRoof=true);
 }

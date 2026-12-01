@@ -17,25 +17,27 @@ function drawMainArchitecture(){
    for(let i=0;i<4;i++){const a=i*Math.PI/2,X=x+.26*Math.cos(a),Y=y+.26*Math.sin(a);artCylinder(X,Y,3.13,.105,.23,'#e5b779',null,6);artCylinder(X,Y,3.36,.13,.06,'#735638',null,6);}
    addArtLight(x,y,3.1,'#ffd095',1.4);
  }
- // The east wall has a genuine four-tile doorway at the existing courtyard access.
- start=worldFaces.length;
- function facade(x,y,w,d){box3(x,y,w,d,H,plaster);box3(x-.015,y-.015,w+.03,d+.03,.22,ART.stone);box3(x-.02,y-.02,w+.04,d+.04,.13,oak,null,1.0);box3(x-.035,y-.035,w+.07,d+.07,.25,oak,null,H-.25);const along=w>d,L=along?w:d;for(let k=0;k<L;k+=3.1)box3(along?x+k:x-.025,along?y-.025:y+k,along?.17:w+.05,along?d+.05:.17,H,oak);}
- facade(52,0,.35,15);facade(52,19,.35,15);facade(0,-.32,52,.32);facade(-.32,0,.32,34);facade(0,34,52,.35);
- box3(52,15,.35,4,1.15,oak,null,3.30);
- for(const y of [15,18.7])box3(51.92,y,.53,.30,3.30,oak);
- // Exterior-facing window frames and glazing on the courtyard wall.
- for(const y of [3,9,23,29]){box3(52.36,y,.13,2.5,1.6,oak,null,1.42);face([[52.502,y+.17,1.60],[52.502,y+2.33,1.60],[52.502,y+2.33,2.85],[52.502,y+.17,2.85]],'#e4b877');box3(52.51,y+1.19,.08,.12,1.25,oak,null,1.60);box3(52.51,y+.17,.08,2.16,.12,oak,null,2.18);box3(52.32,y-.08,.34,2.66,.13,oak,null,1.28);}
- for(const y of [14.4,19.6]){box3(52.34,y-.10,.22,.20,.30,ART.iron,null,2.65);box3(52.50,y-.05,.36,.10,.10,ART.iron,null,2.84);artLantern(52.92,y,2.42);}
- tagFaces(start,'mainExterior');
+ // One consistent set of physical walls; courtyard windows and lanterns are exterior accents.
+ drawUnifiedWalls();
  // Main roof: broad gabled roof and an integrated raised dormer representing the upper storey from outdoors.
  start=worldFaces.length;const x0=-.55,x1=52.85,y0=-.65,y1=34.70,mid=(y0+y1)/2,eave=4.65,ridge=8.7;
- function roof(xa,xb,ya,yb,z0,z1){const m=(ya+yb)/2;for(const [a,b,c,d] of [[ya,m,z0,z1],[m,yb,z1,z0]]){stairPrism(xa,xb,a,b,c,d,.19,null,['#684638','#493226','#52382c']);const n=Math.ceil((b-a)/.92);for(let j=0;j<n;j++){const t=j/n,u=(j+1)/n,Y=a+(b-a)*t,Y2=a+(b-a)*u,Z=c+(d-c)*t,Z2=c+(d-c)*u;for(let X=xa-(j%2)*.42;X<xb;X+=.85){const A=Math.max(xa,X),B=Math.min(xb,X+.80);if(B-A>.025)stairPrism(A,B,Y,Y2-.02,Z+.035,Z2+.035,.055,null,[artTint('#845844',.88+artNoise(X,Y)*.22),'#644331','#57392a']);}}}for(const X of [xa,xb])face([[X,ya,z0],[X,yb,z0],[X,m,z1]],'#bd9e77');box3(xa,m-.12,xb-xa,.24,.17,oak,null,z1-.035);}
+ function roof(xa,xb,ya,yb,z0,z1){const m=(ya+yb)/2;
+ for(const [A,B,C,D] of [[ya,m,z0,z1],[m,yb,z1,z0]]){
+  const rows=Math.ceil((B-A)/1.0),cols=Math.ceil((xb-xa)/1.1);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const x=xa+(xb-xa)*i/cols,X=xa+(xb-xa)*(i+1)/cols,y=A+(B-A)*j/rows,Y=A+(B-A)*(j+1)/rows,z=C+(D-C)*j/rows,Z=C+(D-C)*(j+1)/rows;
+   face([[x,y,z],[X,y,z],[X,Y,Z],[x,Y,Z]],artTint('#754b36',.92+artNoise(i,j)*.17));
+  }
+  face([[xa,A,C-.19],[xb,A,C-.19],[xb,B,D-.19],[xa,B,D-.19]],'#493226');
+  for(const X of [xa,xb])face([[X,A,C],[X,B,D],[X,B,D-.19],[X,A,C-.19]],'#513426');
+  face([[xa,A,C],[xb,A,C],[xb,A,C-.19],[xa,A,C-.19]],'#503525');
+  face([[xa,B,D],[xb,B,D],[xb,B,D-.19],[xa,B,D-.19]],'#503525');
+ }
+ for(const X of [xa,xb])face([[X,ya,z0-.19],[X,yb,z0-.19],[X,m,z1-.19]],'#9c7b57');
+ box3(xa,m-.09,xb-xa,.18,.13,oak,null,z1-.02);
+ }
+
  roof(x0,x1,y0,y1,eave,ridge);
- // Small upper facade faces the courtyard and gives the exterior a two-storey silhouette.
- box3(44.1,11.0,8.1,12,3.1,plaster,null,5.6);
- for(const y of [11,14.9,18.8,22.8])box3(52.12,y,.24,.19,3.1,oak,null,5.6);
- for(const y of [12.0,16.0,20.0]){box3(52.22,y,.14,2.05,1.55,oak,null,6.45);face([[52.372,y+.14,6.59],[52.372,y+1.91,6.59],[52.372,y+1.91,7.86],[52.372,y+.14,7.86]],'#d3a76c');box3(52.38,y+.97,.08,.11,1.27,oak,null,6.59);}
- roof(43.75,52.7,10.6,23.4,8.65,10.25);
  box3(18.9,3.0,1.0,1.2,6.5,ART.stone,null,4.2);box3(18.75,2.85,1.3,1.5,.22,ART.stone,null,10.7);
  tagFaces(start,'mainRoof');
 }
@@ -54,3 +56,29 @@ function drawOutdoorScenery(){const start=worldFaces.length,cx=63,cy=17;
  for(let i=0;i<N;i++)face([P(i,14,-.20),P(i+1,14,-.20),P(i+1,58,-.20),P(i,58,-.20)],'#637d56');
  tagFaces(start,'outdoorScenery');
 }
+
+function isMainBoundary(x,y,w,d){return y<35.5&&((x===52&&d>=15)||(y===34&&w===52));}
+function drawUnifiedWalls(){
+ const H=4.45,plaster=['#d4c1a1','#c2ad8d','#ac9779'];
+ function wall(x,y,w,d,height=H){const start=worldFaces.length,along=w>d,L=along?w:d;box3(x,y,w,d,height,plaster);box3(x-.012,y-.012,w+.024,d+.024,.15,ART.oak);box3(x-.018,y-.018,w+.036,d+.036,.12,ART.oak,null,1.06);box3(x-.026,y-.026,w+.052,d+.052,.20,ART.oak,null,height-.20);
+ for(let k=.05;k<L-.08;k+=2.9){const X=along?x+k:x-.03,Y=along?y-.03:y+k;box3(X,Y,along?Math.min(.14,L-k):w+.06,along?d+.06:Math.min(.14,L-k),height,ART.oak);}
+ // Continuous lower wood panel on both faces, away from plaster surface.
+ if(along){for(const Y of [y-.007,y+d+.007])face([[x,Y,.15],[x+w,Y,.15],[x+w,Y,1.06],[x,Y,1.06]],'#79583d');}
+ else{for(const X of [x-.007,x+w+.007])face([[X,y,.15],[X,y+d,.15],[X,y+d,1.06],[X,y,1.06]],'#79583d');}
+ tagFaces(start,'architecturalWall');
+ }
+ for(const v of [[0,-.32,52,.32],[-.32,0,.32,34],...ROOM_WALLS.filter(([x,y,w,d])=>!isUpperExterior(x,y,w,d)&&!(x===52&&y===34&&w===24))])wall(...v);
+ // Real lintels span only the actual door openings, not their traversable floor.
+ for(const [x,y,w] of [[10,14,4],[38,14,4],[47.6,14,3.8],[10,19.6,4],[38,19.6,4]]){const s=worldFaces.length;box3(x,y,w,.4,H-3.15,plaster,null,3.15);box3(x-.04,y-.04,w+.08,.48,.18,ART.oak,null,3.12);tagFaces(s,'architecturalWall');}
+ let s=worldFaces.length;box3(52,15,.35,4,H-3.15,plaster,null,3.15);box3(51.96,15,.43,4,.18,ART.oak,null,3.10);tagFaces(s,'architecturalWall');
+ // Interior and exterior east wall windows have separate offsets, no duplicate faces.
+ for(const y of [3,9,23,29]){s=worldFaces.length;for(const X of [51.88,52.37]){box3(X,y,.12,2.5,1.6,ART.oak,null,1.42);const xx=X<52?X-.012:X+.132,sign=X<52?-1:1;face([[xx,y+.16,1.58],[xx,y+2.34,1.58],[xx,y+2.34,2.86],[xx,y+.16,2.86]],'#a7b8b4');box3(xx+(sign<0?-.045:.002),y+1.19,.045,.12,1.28,ART.oak,null,1.58);box3(xx+(sign<0?-.045:.002),y+.16,.045,2.18,.10,ART.oak,null,2.17);}tagFaces(s,'architecturalWall');}
+ // Wall-mounted lights on corridor partitions, physically attached.
+ for(const [x,y,dir] of [[3,14.4,1],[21,14.4,1],[31,14.4,1],[46,14.4,1],[3,19.6,-1],[21,19.6,-1],[31,19.6,-1],[49,19.6,-1]]){const s=worldFaces.length;box3(x-.10,y+(dir<0?-.12:0),.20,.12,.30,ART.iron,null,2.58);box3(x-.04,Math.min(y,y+dir*.37),.08,.37,.10,ART.iron,null,2.74);artLantern(x,y+dir*.36,2.35);tagFaces(s,'architecturalWall');}
+ for(const y of [14.4,19.6]){box3(52.34,y-.10,.22,.20,.30,ART.iron,null,2.65);box3(52.50,y-.05,.36,.10,.10,ART.iron,null,2.84);artLantern(52.92,y,2.42);}
+}
+function overheadUpper(){return !!players[myId]&&myY*WY>=35.5;}
+function overheadBounds(){return overheadUpper()?{x0:0,x1:52,y0:35.5,y1:50}:{x0:0,x1:76,y0:0,y1:34.35};}
+function floorFace(f,upper){const y=f.v.reduce((s,v)=>s+v[1],0)/f.v.length;return upper?y>=35.5:y<35.5;}
+function drawOverheadCutaways(){const start=worldFaces.length;for(const [x,y,w,d] of [...ROOM_WALLS,[0,-.20,52,.20],[-.20,0,.20,34]])box3(x,y,w,d,.47,['#b6a186','#88745e','#74624e']);tagFaces(start,'overheadCutaway');}
+function overheadPlayerVisible(p){return pov!=='overhead'||activityCameraActive()||((p.y*WY>=35.5)===overheadUpper());}

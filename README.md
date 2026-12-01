@@ -110,3 +110,5 @@ V26: upstairs stairwell descends below floor through a cutout; both upstairs sof
 V27: enclosed second-floor timber/plaster walls, fitted window panels, wall-mounted lanterns and supported pendant fixtures, pitched roof and beam ceiling visible from upstairs first-person view; automatic cutaway for third-person and overhead. Lighting uses existing baked face illumination, not dynamic shadows.
 
 V28 adds first-floor ceiling with underside and joists, pendant fixtures, courtyard-facing timber facade and gabled tiled roof with decorative upper-storey dormer, plus layered sky and distant mountain scenery. Exterior shell is visible from outdoor perspective; indoor first-person sees ceiling, overhead/activity views remain cutaway. Actual upstairs is still a separate playable map section; dormer is visual only.
+
+V29: unified timber/plaster wall construction, removed duplicate wall and roof layers, indoor perspective ceilings, active-floor overhead cutaway, neutral overhead lighting and auto-fit. Removed decorative intersecting dormer; upstairs remains a separate playable level.
