@@ -124,7 +124,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
     e = { id, nick, emoji, x, y, el, em, isSelf };
     players[id] = e;
   }
-  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){e.targetHeading=Math.atan2(dx,dy);e.travel=(e.travel||0)+Math.hypot(dx,dy);if(!e.isSelf){e.prevDisplay=e.displayPos||[e.x,e.y];e.displayAt=performance.now();}if(!e.isSelf&&e.pose&&!e.seat){e.pose='idle';e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
+  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){e.targetHeading=Math.atan2(dx,dy);e.travel=(e.travel||0)+Math.hypot(dx,dy);if(!e.isSelf){e.prevDisplay=e.displayPos||[e.x,e.y];e.displayAt=performance.now();}if(!e.isSelf&&e.pose&&!e.seat){if(!e.freeSit||Math.hypot((x-e.freeSit.x)*.32,(y-e.freeSit.y)*.2)>.25){e.pose='idle';e.freeSit=null;e.gesture=null;}}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
   e.x = x; e.y = y;
   placePlayer(e);
 }
@@ -145,10 +145,10 @@ const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pi
 const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300};
 const FOOD_PROPS=new Set(['☕','🍵','🍺','🥨','🥪','🍕']);
 let activityChannel=null,activityReady=false;
-function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture,item:gesture?players[myId]?.gestureItem||null:null,seat:players[myId]?.seat||null,direction:players[myId]?.direction||'down',heading:players[myId]?.targetHeading??0}}).catch(()=>{});}
+function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture,item:gesture?players[myId]?.gestureItem||null:null,seat:players[myId]?.seat||null,freeSit:players[myId]?.freeSit||null,direction:players[myId]?.direction||'down',heading:players[myId]?.targetHeading??0}}).catch(()=>{});}
 function setActivityPose(pose='idle',broadcast=true){const p=players[myId];if(!p||!POSES.has(pose))return;if(p.pose!==pose){p.pose=pose;p.poseAt=performance.now();p.gesture=null;if(broadcast)sendActivity(pose,null);}}
 function playGesture(id,gesture,item=null){const p=players[id];if(!p||!GESTURES.has(gesture))return;p.gesture=gesture;p.gestureItem=FOOD_PROPS.has(item)?item:null;p.gestureAt=performance.now();p.gestureUntil=p.gestureAt+(ACTIVITY_DURATION[gesture]||1600);if(id===myId)sendActivity(p.pose||'idle',gesture);}
-function connectActivityAnimations(){activityChannel=supabaseClient.channel('bugpub-activity-v1',{config:{broadcast:{self:false}}});activityChannel.on('broadcast',{event:'pose'},({payload:m})=>{if(!m||m.id===myId||!POSES.has(m.pose))return;const p=players[m.id];if(!p)return;const previousSeat=p.seat;const previousPose=p.pose;const previousAnchor=previousSeat?playerAnchor(p):null;p.pose=m.pose;p.seat=['sitting','playing'].includes(m.pose)&&OBJECTS.flatMap(seatSlots).some(s=>s.id===m.seat)?m.seat:null;if(['up','down','left','right'].includes(m.direction))p.direction=m.direction;if(Number.isFinite(m.heading))p.targetHeading=Math.atan2(Math.sin(m.heading),Math.cos(m.heading));if(previousSeat&&!p.seat){p.standFrom=previousAnchor;p.standAt=performance.now();}if(previousSeat!==p.seat||previousPose!==p.pose)p.poseAt=performance.now();p.gesture=null;if(GESTURES.has(m.gesture))playGesture(m.id,m.gesture,m.item);}).subscribe(s=>{activityReady=s==='SUBSCRIBED';if(activityReady)sendActivity(players[myId]?.pose||'idle',null);});}
+function connectActivityAnimations(){activityChannel=supabaseClient.channel('bugpub-activity-v1',{config:{broadcast:{self:false}}});activityChannel.on('broadcast',{event:'pose'},({payload:m})=>{if(!m||m.id===myId||!POSES.has(m.pose))return;const p=players[m.id];if(!p)return;const previousSeat=p.seat;const previousPose=p.pose;const previousAnchor=previousSeat?playerAnchor(p):null;p.pose=m.pose;p.seat=['sitting','playing'].includes(m.pose)&&OBJECTS.flatMap(seatSlots).some(s=>s.id===m.seat)?m.seat:null;p.freeSit=m.pose==='sitting'&&!p.seat&&Number.isFinite(m.freeSit?.x)&&Number.isFinite(m.freeSit?.y)&&!blocked(m.freeSit.x,m.freeSit.y)?{x:m.freeSit.x,y:m.freeSit.y}:null;if(['up','down','left','right'].includes(m.direction))p.direction=m.direction;if(Number.isFinite(m.heading))p.targetHeading=Math.atan2(Math.sin(m.heading),Math.cos(m.heading));if(previousSeat&&!p.seat){p.standFrom=previousAnchor;p.standAt=performance.now();}if(previousSeat!==p.seat||previousPose!==p.pose)p.poseAt=performance.now();p.gesture=null;if(GESTURES.has(m.gesture))playGesture(m.id,m.gesture,m.item);}).subscribe(s=>{activityReady=s==='SUBSCRIBED';if(activityReady)sendActivity(players[myId]?.pose||'idle',null);});}
 function onPlayerChange({ eventType: et, new: p, old }) {
   if (et === 'INSERT' && p.id !== myId) {
     addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
@@ -188,7 +188,7 @@ function setupInput() {
     const locked=!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
     let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
-    if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx+.32*dy/camera.tilt,v=dy/camera.tilt;dx=u*c+v*s;dy=-u*s+v*c;}
+    if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=dy/camera.tilt;dx=u*c+v*s;dy=-u*s+v*c;}
     if(!locked&&(dx||dy)){if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/.32,y=myY+dy/length*.085*dt/.2;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy)moveSelf();}
     else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);

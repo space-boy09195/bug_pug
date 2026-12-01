@@ -7,7 +7,7 @@ function bugModelFaces(p,now){
  const dining=gesture==='eating'||gesture==='drinking',eat=gesture==='eating',sip=gesture==='drinking';
  const serve=dining?Math.max(0,Math.min(1,(t-.13)/.75)):0,cycles=eat?3:2,cycle=(serve*cycles)%1,reach=dining&&t>.08&&t<.92?smooth(cycle/.22)*(1-smooth((cycle-.76)/.24)):0,raise=reach,bite=eat&&cycle>.30&&cycle<.73&&t>.13&&t<.88?Math.sin(age/58):0;
  const action=!!gesture&&gesture!=='stand',cheer=gesture==='celebrate'?Math.sin(Math.PI*t)*(.10+.10*Math.abs(Math.sin(age/100))):0;
- const breathe=.012*Math.sin(now/800+(p.x||0));const base=.43-.16*sit+idle+breathe+.035*walk*Math.cos(phase*2)+cheer;
+ const breathe=.012*Math.sin(now/800+(p.x||0));const base=.43-(p.freeSit?.30:.16)*sit+idle+breathe+.035*walk*Math.cos(phase*2)+cheer;
  const world=([x,y,z])=>[origin[0]+x*c+y*s,origin[1]-x*s+y*c,origin[2]+z];
  const face=(v,color)=>faces.push({v:v.map(world),color});
  const shade=(hex,m)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*m)).toString(16).padStart(2,'0')).join('');
