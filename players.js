@@ -14,20 +14,21 @@ let myX        = 50;
 let myY        = 50;
 
 let supabaseClient = null;
-const players      = {};   // { id: { nick, emoji, x, y, el, em } }
+const players      = Object.create(null);   // { id: { nick, emoji, x, y, el, em } }
 const keysDown     = {};
-const bubbleTimers = {};
+const bubbleTimers = Object.create(null);
 
 const STEP         = 2.5;
+function connectionStatus(text) { document.getElementById('connection-status').textContent = text; }
 const BUBBLE_TTL   = 5000;
-const SYNC_MS      = 80;
+const SYNC_MS      = 150;
 let   lastSyncTime = 0;
 
 /* ----------------------------------------------------------------
    initPub — called after the user completes onboarding
 ---------------------------------------------------------------- */
 async function initPub() {
-  myId = 'bug_' + Math.random().toString(36).slice(2, 10);
+  myId = 'bug_' + (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
   myX  = 20 + Math.random() * 60;
   myY  = 25 + Math.random() * 50;
 
@@ -37,6 +38,7 @@ async function initPub() {
 
   if (SUPABASE_URL === 'YOUR_SUPABASE_PROJECT_URL') {
     addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
+    connectionStatus('Offline mode');
     sysMsg('⚠️ Demo mode — add Supabase keys for multiplayer!');
     return;
   }
@@ -45,26 +47,28 @@ async function initPub() {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
     // load existing players
-    const { data: existing } = await supabaseClient.from('players').select('*');
+    const { data: existing, error: readError } = await supabaseClient.from('players').select('*').gte('updated_at', new Date(Date.now()-90000).toISOString());
+    if (readError) throw readError;
     if (existing) existing.forEach(p => {
       if (p.id !== myId) addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
     });
 
     // register self
-    await supabaseClient.from('players').upsert({
-      id: myId, nickname: myNickname, emoji: myEmoji, x: myX, y: myY
+    const { error: joinError } = await supabaseClient.from('players').upsert({
+      id: myId, nickname: myNickname, emoji: myEmoji, x: myX, y: myY, updated_at: new Date().toISOString()
     });
+    if (joinError) throw joinError;
 
     // load chat history
     const { data: hist } = await supabaseClient
       .from('messages').select('*')
-      .order('created_at', { ascending: true }).limit(20);
-    if (hist) hist.forEach(m => appendChat(m.player_id, m.nickname, m.emoji, m.content));
+      .order('created_at', { ascending: false }).limit(20);
+    if (hist) hist.reverse().forEach(m => appendChat(m.player_id, m.nickname, m.emoji, m.content));
 
     // realtime subscriptions
     supabaseClient.channel('players_ch')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, onPlayerChange)
-      .subscribe();
+      .subscribe(status => connectionStatus(status === 'SUBSCRIBED' ? 'Live' : 'Reconnecting…'));
 
     supabaseClient.channel('messages_ch')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, pl => {
@@ -90,10 +94,20 @@ async function initPub() {
       await supabaseClient.from('players').delete().eq('id', myId);
     });
 
+    setInterval(async () => {
+      if (!supabaseClient) return;
+      const {error} = await supabaseClient.from('players').update({updated_at:new Date().toISOString()}).eq('id',myId);
+      if (error) connectionStatus('Sync error');
+      const {data} = await supabaseClient.from('players').select('id').gte('updated_at',new Date(Date.now()-90000).toISOString());
+      if (data) {const active = new Set(data.map(p=>p.id)); Object.keys(players).forEach(id=>{if(id!==myId&&!active.has(id))removePlayer(id)});updateCount(Object.keys(players).length);}
+    },20000);
     updateCount(Object.keys(players).length + 1);
     sysMsg(`🍺 ${myNickname} scuttled into the pub!`);
   } catch (err) {
     console.error('Supabase connection error:', err);
+    if (supabaseClient) await supabaseClient.removeAllChannels();
+    supabaseClient = null;
+    connectionStatus('Offline mode');
     sysMsg('⚠️ Could not connect to Supabase. Running in demo mode.');
   }
 
@@ -150,7 +164,7 @@ function onPlayerChange({ eventType: et, new: p, old }) {
     addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
     sysMsg(`🐞 ${p.nickname} crawled into the pub`);
   } else if (et === 'UPDATE' && p.id !== myId) {
-    const was = players[p.id];
+    const was = players[p.id] ? {x:players[p.id].x,y:players[p.id].y} : null;
     addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
     if (was && (was.x !== p.x || was.y !== p.y)) hop(p.id);
   } else if (et === 'DELETE') {
@@ -169,17 +183,22 @@ function setupInput() {
   window.addEventListener('keydown', e => {
     if (e.target === document.getElementById('chat-input')) return;
     if (e.target === document.getElementById('board-input')) return;
+    if (e.target.matches?.('input,textarea,button,iframe,[contenteditable]')) return;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)) e.preventDefault();
     keysDown[e.key] = true;
   });
   window.addEventListener('keyup', e => { keysDown[e.key] = false; });
 
+  window.addEventListener('blur',()=>Object.keys(keysDown).forEach(k=>keysDown[k]=false));
+  let previous = performance.now();
   // movement loop
-  (function loop() {
+  (function loop(now = performance.now()) {
+    const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
     let moved = false;
-    if (keysDown['ArrowUp']    || keysDown['w'] || keysDown['W']) { myY -= STEP * .35; moved = true; }
-    if (keysDown['ArrowDown']  || keysDown['s'] || keysDown['S']) { myY += STEP * .35; moved = true; }
-    if (keysDown['ArrowLeft']  || keysDown['a'] || keysDown['A']) { myX -= STEP * .35; moved = true; }
-    if (keysDown['ArrowRight'] || keysDown['d'] || keysDown['D']) { myX += STEP * .35; moved = true; }
+    if (keysDown['ArrowUp']    || keysDown['w'] || keysDown['W']) { myY -= STEP * .35 * dt; moved = true; }
+    if (keysDown['ArrowDown']  || keysDown['s'] || keysDown['S']) { myY += STEP * .35 * dt; moved = true; }
+    if (keysDown['ArrowLeft']  || keysDown['a'] || keysDown['A']) { myX -= STEP * .35 * dt; moved = true; }
+    if (keysDown['ArrowRight'] || keysDown['d'] || keysDown['D']) { myX += STEP * .35 * dt; moved = true; }
     if (moved) moveSelf();
     requestAnimationFrame(loop);
   })();
@@ -194,7 +213,7 @@ function moveSelf() {
     lastSyncTime = now;
     supabaseClient.from('players')
       .update({ x: myX, y: myY, updated_at: new Date().toISOString() })
-      .eq('id', myId).then(() => {});
+      .eq('id', myId).then(({error}) => {if(error) connectionStatus('Sync error');});
   }
 }
 

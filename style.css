@@ -231,3 +231,28 @@ body{background:var(--void);color:var(--parchment);font-family:var(--retro-font)
   #sidebar{width:100%;height:215px;border-left:none;border-top:2px solid var(--mortar)}
   .popup{max-width:92vw;min-width:unset}
 }
+/* V2 — warm, readable tavern interface */
+:root{--ember:#e6b56c;--ember-light:#ffe0a0;--parchment:#f1e5d3;--mist:#c1b4cb;--mortar:#59465d}
+#header{padding:12px 20px;gap:16px;background:linear-gradient(100deg,#211827,#302035);border-bottom:1px solid #795b44;min-height:62px;flex-wrap:wrap}
+#header h1{font-size:15px;letter-spacing:2px;color:#f4c982;text-shadow:0 2px #452b22}
+.tagline{flex:1;letter-spacing:2px;font-size:14px}
+.tagline small,#sidebar-header small,.room-banner small{display:block;letter-spacing:0;font-size:15px;font-family:var(--retro-font);color:var(--mist);margin-top:4px}
+#connection-status,#online-count{font-size:15px;background:#171322;border:1px solid #66516a;padding:6px 10px;border-radius:6px}
+#app{gap:12px;padding:12px;background:#100e19;min-height:0}
+#pub-room{border:1px solid #70553d;border-radius:12px;overflow:hidden;min-width:0;box-shadow:0 8px 24px #08060d}
+.room-banner{position:absolute;z-index:2;top:10px;left:12px;pointer-events:none;background:#191322e8;border:1px solid #715541;padding:8px 12px;border-radius:6px;color:#f4c982;font-size:17px}
+#sidebar{border:1px solid #59465d;border-radius:12px;overflow:hidden;background:#1b1525;box-shadow:0 8px 24px #08060d}
+#sidebar-header{padding:16px;background:#2b2034;font-size:13px;text-align:left}
+#chat-log{padding:12px;overflow-wrap:anywhere}
+.chat-entry{padding:7px 4px;border-bottom:1px solid #35283b;line-height:1.35}
+#chat-input-row{padding:10px;gap:8px;background:#251c30}
+#chat-input{min-width:0;border-radius:7px;padding:10px}
+#chat-send-btn{width:auto;padding:0 12px;font-size:16px}
+.popup{border-radius:12px;box-shadow:0 14px 40px #08060dcc;max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box}
+#modal{border-radius:16px;box-shadow:0 24px 80px #08060ddd;max-height:95dvh;overflow:auto}
+#modal-overlay{background:radial-gradient(ellipse at 50% 35%,#4a3048e8,#100b18f5)}
+.primary-btn,.pop-btn,.quiz-opt{min-height:42px}
+button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offset:2px}
+.player-name{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){#header{padding:8px 10px;gap:6px;min-height:0}#header h1{font-size:12px}.tagline{display:none}#connection-status,#online-count{font-size:12px;padding:4px 6px}#app{padding:6px;gap:6px}#sidebar{width:100%;height:210px;flex-shrink:0} .room-banner{font-size:13px;padding:4px 7px;top:4px;left:4px}.room-banner small{display:none}.popup{max-width:calc(100% - 16px);max-height:calc(100% - 16px)}#move-hint{font-size:12px}#modal{max-width:94vw}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

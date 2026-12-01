@@ -37,14 +37,14 @@
 
 <header id="header">
   <h1>🍺 BUG PUB</h1>
-  <span class="tagline">dark fantasy developer lounge</span>
+  <span class="tagline">THE DEVELOPER TAVERN <small>Take a break. Find your people.</small></span><span id="connection-status" role="status">Connecting…</span>
   <span id="online-count">🟢 1 online</span>
 </header>
 
 <div id="app">
   <div id="pub-room" tabindex="0">
     <canvas id="pub-canvas"></canvas>
-    <div id="move-hint">WASD / ↑↓←→ · click to walk · click objects to interact</div>
+    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Explore the tavern • Tap an object to interact</small></div><div id="move-hint">WASD / ↑↓←→ · click to walk · click objects to interact</div>
 
     <!-- BAR POPUP -->
     <div id="popup-bar" class="popup" style="display:none">
@@ -129,11 +129,11 @@
   </div>
 
   <aside id="sidebar">
-    <div id="sidebar-header">📡 PUB CHAT</div>
-    <div id="chat-log"></div>
+    <div id="sidebar-header">💬 PUB CHAT <small>Conversation by the hearth</small></div>
+    <div id="chat-log" role="log" aria-live="polite"></div>
     <div id="chat-input-row">
       <input type="text" id="chat-input" maxlength="120" placeholder="Say something…" autocomplete="off"/>
-      <button id="chat-send-btn" onclick="sendChat()">↵</button>
+      <button id="chat-send-btn" aria-label="Send message" onclick="sendChat()">Send</button>
     </div>
   </aside>
 </div>
@@ -150,6 +150,8 @@
       {label:'🧪 Test everything first',  w:{'🐜':3,'🪲':2,'🐛':1,'🦋':0,'🐝':1,'🪳':0}},
       {label:'☕ Coffee → code → repeat', w:{'🐝':3,'🦋':1,'🪳':2,'🐛':1,'🪲':0,'🐜':0}},
       {label:'🌙 Midnight debugging only',w:{'🪳':3,'🐛':2,'🪲':1,'🦋':0,'🐝':0,'🐜':1}},
+      {label:'🪲 Refactor until it shines',w:{'🪲':3}},
+      {label:'🐛 Explore every edge case',w:{'🐛':3}},
     ]
   };
   const BUG_NAMES = {

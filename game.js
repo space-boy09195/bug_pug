@@ -42,7 +42,7 @@ function initCanvas() {
 
   canvas.addEventListener('mousemove', e => {
     const { tc, tr } = getTile(e);
-    hoveredObj = OBJECTS.find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h) || null;
+    hoveredObj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h) || null;
     canvas.style.cursor = hoveredObj ? 'pointer' : 'crosshair';
   });
   canvas.addEventListener('mouseleave', () => { hoveredObj = null; canvas.style.cursor = 'crosshair'; });
@@ -69,7 +69,7 @@ function getTile(e) {
 
 function onCanvasClick(e) {
   const { tc, tr } = getTile(e);
-  const obj = OBJECTS.find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h);
+  const obj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h);
 
   if (obj) {
     if (obj.popup) {
@@ -77,11 +77,13 @@ function onCanvasClick(e) {
       const pop = document.getElementById(obj.popup);
       if (pop) {
         const r   = canvas.getBoundingClientRect();
-        const px  = Math.min(e.clientX - r.left + 12, r.width  - 320);
+        const px  = Math.max(8,Math.min(e.clientX - r.left + 12, r.width - 328));
         const py  = Math.max(e.clientY - r.top  - 80, 10);
         pop.style.left = px + 'px';
         pop.style.top  = py + 'px';
         pop.style.display = 'flex';
+        pop.style.left = Math.max(8,Math.min(px,r.width-pop.offsetWidth-8))+'px';
+        pop.style.top = Math.max(8,Math.min(py,r.height-pop.offsetHeight-8))+'px';
         // trigger any load hooks
         if (obj.id === 'board')    loadBoardNotes();
         if (obj.id === 'shelf')    loadBookshelf();

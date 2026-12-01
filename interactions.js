@@ -5,6 +5,7 @@
 ================================================================ */
 
 /* ── shared helper ── */
+function escapeMarkup(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function closeAllPopups() {
   document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
 }
@@ -42,7 +43,7 @@ function barAction(type) {
   showBubble(myId, type === 'drink' ? '🍺 *glug glug*' : '🍖 *nom nom*');
 
   // broadcast to chat so others see it
-  const msg = `${myEmoji} ${myNickname} ${line}`;
+  const msg = `${escapeMarkup(myEmoji)} ${escapeMarkup(myNickname)} ${line}`;
   sysMsg(msg);
   if (supabaseClient) {
     supabaseClient.from('messages').insert({
@@ -71,13 +72,13 @@ function rollDice() {
   // animate for 600ms then resolve
   let ticks = 0;
   const interval = setInterval(() => {
-    d1el.textContent = Math.ceil(Math.random()*6);
-    d2el.textContent = Math.ceil(Math.random()*6);
+    d1el.textContent = 1 + Math.floor(Math.random()*6);
+    d2el.textContent = 1 + Math.floor(Math.random()*6);
     ticks++;
     if (ticks >= 10) {
       clearInterval(interval);
-      const r1 = Math.ceil(Math.random()*6);
-      const r2 = Math.ceil(Math.random()*6);
+      const r1 = 1 + Math.floor(Math.random()*6);
+      const r2 = 1 + Math.floor(Math.random()*6);
       d1el.textContent = r1; d2el.textContent = r2;
       d1el.classList.remove('rolling'); d2el.classList.remove('rolling');
       myDiceScore = r1 + r2;
@@ -93,12 +94,13 @@ function rollDice() {
       } else {
         loadDiceLeaderboard();
       }
-      sysMsg(`🎲 ${myNickname} rolled ${r1} + ${r2} = ${myDiceScore}!`);
+      sysMsg(`🎲 ${escapeMarkup(myNickname)} rolled ${r1} + ${r2} = ${myDiceScore}!`);
     }
   }, 60);
 }
 
 function resetDice() {
+  if(diceRolling) return;
   document.getElementById('die1').textContent = '?';
   document.getElementById('die2').textContent = '?';
   document.getElementById('dice-score').textContent  = '';
@@ -114,7 +116,7 @@ async function loadDiceLeaderboard() {
   const board = document.getElementById('dice-leaderboard');
   if (!supabaseClient) {
     if (myDiceScore !== null) {
-      board.innerHTML = `<h4>🏆 SCOREBOARD</h4><div class="dice-entry"><span class="winner">${myEmoji} ${myNickname}</span><span>${myDiceScore}</span></div>`;
+      board.innerHTML = `<h4>🏆 SCOREBOARD</h4><div class="dice-entry"><span class="winner">${escapeMarkup(myEmoji)} ${escapeMarkup(myNickname)}</span><span>${myDiceScore}</span></div>`;
     }
     return;
   }
@@ -123,8 +125,8 @@ async function loadDiceLeaderboard() {
   if (!data || !data.length) { board.innerHTML = ''; return; }
   board.innerHTML = '<h4>🏆 SCOREBOARD</h4>' + data.map((row, i) =>
     `<div class="dice-entry">
-      <span class="${i===0?'winner':''}">${row.emoji} ${row.nickname}${i===0?' 👑':''}</span>
-      <span>${row.score}</span>
+      <span class="${i===0?'winner':''}">${escapeMarkup(row.emoji)} ${escapeMarkup(row.nickname)}${i===0?' 👑':''}</span>
+      <span>${escapeMarkup(row.score)}</span>
     </div>`
   ).join('');
 }
@@ -154,8 +156,8 @@ function renderNote(note) {
     month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
   });
   div.innerHTML = `
-    <div>${note.content}</div>
-    <div class="note-meta">📌 <span class="note-author">${note.emoji} ${note.nickname}</span> · ${time}</div>
+    <div>${escapeMarkup(note.content)}</div>
+    <div class="note-meta">📌 <span class="note-author">${escapeMarkup(note.emoji)} ${escapeMarkup(note.nickname)}</span> · ${time}</div>
   `;
   container.insertBefore(div, container.firstChild);
 }
@@ -171,9 +173,10 @@ async function pinNote() {
     renderNote({ content: text, nickname: myNickname, emoji: myEmoji, created_at: new Date().toISOString() });
     return;
   }
-  await supabaseClient.from('notes').insert({
+  const {error} = await supabaseClient.from('notes').insert({
     player_id: myId, nickname: myNickname, emoji: myEmoji, content: text
   });
+  if(error){inp.value=text;sysMsg('Note could not be saved. Please try again.');}
   // renderNote will be called via realtime subscription
 }
 
@@ -245,7 +248,7 @@ function openBook(book) {
   document.getElementById('book-reader-title').textContent = book.emoji + ' ' + book.title;
   document.getElementById('book-frame').src = book.file;
   document.getElementById('book-reader').style.display = 'flex';
-  sysMsg(`📖 ${myNickname} is reading "${book.title}"`);
+  sysMsg(`📖 ${escapeMarkup(myNickname)} is reading "${book.title}"`);
 }
 
 /* ================================================================
@@ -269,5 +272,5 @@ function stirCauldron() {
   const msg = CAULDRON_MSGS[cauldronMsgIndex % CAULDRON_MSGS.length];
   cauldronMsgIndex++;
   document.getElementById('cauldron-msg').textContent = msg;
-  sysMsg(`🫕 ${myNickname} stirred the cauldron… ${msg}`);
+  sysMsg(`🫕 ${escapeMarkup(myNickname)} stirred the cauldron… ${msg}`);
 }

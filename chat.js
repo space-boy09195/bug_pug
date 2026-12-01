@@ -12,15 +12,17 @@ async function sendChat() {
   const inp  = document.getElementById('chat-input');
   const text = inp.value.trim();
   if (!text) return;
+  if (text.length > 120 || !myId) return;
   inp.value = '';
 
   appendChat(myId, myNickname, myEmoji, text);
   showBubble(myId, text);
 
   if (supabaseClient) {
-    await supabaseClient.from('messages').insert({
+    const {error} = await supabaseClient.from('messages').insert({
       player_id: myId, nickname: myNickname, emoji: myEmoji, content: text
     });
+    if(error) sysMsg('Message could not sync. Please try again.');
   }
 }
 
@@ -43,6 +45,7 @@ function appendChat(senderId, nick, emoji, text) {
 
 function sysMsg(text) {
   const log = document.getElementById('chat-log');
+  while(log.children.length >= MAX_LOG) log.removeChild(log.firstChild);
   const e   = document.createElement('div');
   e.className = 'chat-entry system-msg'; e.textContent = text;
   log.appendChild(e);

@@ -22,3 +22,7 @@ The Bug Pub is a lightweight, real-time social lounge designed specifically for 
 -What happens in the Bug Pub stays in the Bug Pub.
 
 👉 [Click here to step inside the lounge!](https://space-boy09195.github.io/bug_pug/)
+
+
+## V2 preview
+The upgraded branch retains the original tavern and adds a refreshed layout, six reachable quiz personas, connection status, improved movement and safer rendering. Run a local static server (`python -m http.server 8000`) and visit `http://localhost:8000`. For multiplayer configure Supabase in `players.js` and follow `set_up.md`. The live database is not modified by this branch. Review database access policies before public use.
