@@ -44,53 +44,26 @@
 <div id="app">
   <div id="pub-room" tabindex="0">
     <canvas id="pub-canvas"></canvas>
-    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Explore the tavern • Tap an object to interact</small></div><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button id="journal-toggle">✦ Journal</button></nav><div id="move-hint">WASD / ↑↓←→ · click to walk · click objects to interact</div>
+    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Walk to a station to interact</small></div><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button data-place="cauldron">✦ Brew</button><button id="journal-toggle">✦ Journal</button></nav><div id="move-hint"><span id="navigation-status" role="status">Ready • choose an activity</span><small>WASD / arrows • Click open floor to walk • Esc to cancel</small></div>
 
     <!-- BAR POPUP -->
-    <section id="journal" hidden><header>✦ Tavern journal <button id="journal-close" aria-label="Close journal">×</button></header><p>Explore the pub and collect memories. Saved on this device.</p><div id="journal-items"></div></section><div id="popup-bar" class="popup" style="display:none">
-      <h3>🍺 THE BAR</h3>
-      <p>The bartender slides over a worn menu…</p>
-      <div class="popup-btn-row">
-        <button class="pop-btn" onclick="barAction('drink')">🍺 Order a Drink</button>
-        <button class="pop-btn" onclick="barAction('eat')">🍖 Order Food</button>
-      </div>
-      <button class="pop-close" onclick="closeAllPopups()">✕ Leave</button>
+    <section id="journal" hidden><header>✦ Tavern journal <button id="journal-close" aria-label="Close journal">×</button></header><p>Discover the nine landmarks of the tavern.</p><div class="journal-progress"><span id="journal-count"></span><progress id="journal-progress" max="9" value="0"></progress></div><div id="journal-items"></div></section><div id="popup-bar" class="popup" style="display:none">
+<header class="activity-header"><div><span class="activity-kicker">01 / THE COPPER COUNTER</span><h3>Tavern menu</h3><p>Pick a complimentary virtual refreshment.</p></div><button class="activity-x" onclick="closeAllPopups()" aria-label="Close">×</button></header><div class="activity-content"><h4>Drinks</h4><div id="drink-menu" class="menu-grid"></div><h4>Kitchen</h4><div id="food-menu" class="menu-grid"></div><div id="bar-receipt" class="activity-feedback" role="status">The bartender is ready for your order.</div></div>
     </div>
 
     <!-- DICE GAME POPUP -->
     <div id="popup-dice" class="popup" style="display:none">
-      <h3>🎲 BINARY DICE</h3>
-      <p id="dice-status">Roll the dice — highest total wins!</p>
-      <div class="dice-display">
-        <div class="die" id="die1">?</div>
-        <div class="die" id="die2">?</div>
-      </div>
-      <p id="dice-score" class="dice-score"></p>
-      <div id="dice-leaderboard" class="dice-leaderboard"></div>
-      <div class="popup-btn-row">
-        <button class="pop-btn" onclick="rollDice()">🎲 Roll!</button>
-        <button class="pop-btn" onclick="resetDice()">↺ New Game</button>
-      </div>
-      <button class="pop-close" onclick="closeAllPopups()">✕ Leave table</button>
+<header class="activity-header"><div><span class="activity-kicker">02 / THE GAME TABLE</span><h3>Tavern games</h3><p>Play a quick game while you hang out.</p></div><button class="activity-x" onclick="closeAllPopups()" aria-label="Close">×</button></header><div class="activity-content"><div class="game-switch"><button data-game="dice" class="selected" onclick="selectGame('dice')">Dice duel</button><button data-game="trivia" onclick="selectGame('trivia')">Code trivia</button></div><section id="dice-panel"><p id="dice-status">Roll two dice. Try to beat your personal best.</p><div class="dice-display"><div class="die" id="die1">?</div><div class="die" id="die2">?</div></div><p id="dice-score" class="dice-score"></p><div class="activity-feedback" id="dice-best">Personal best: —</div><div class="popup-btn-row"><button class="pop-btn" onclick="rollDice()">Roll dice</button><button class="pop-btn secondary" onclick="resetDice()">Reset round</button></div><h4>Community leaderboard · casual</h4><div id="dice-leaderboard" class="dice-leaderboard"></div></section><section id="trivia-panel" hidden><div id="trivia-score"></div><h4 id="trivia-question"></h4><div id="trivia-answers" class="menu-grid"></div><p id="trivia-feedback" role="status"></p><button id="trivia-next" class="pop-btn" onclick="nextTrivia()" disabled>Next question</button></section></div>
     </div>
 
     <!-- NOTICE BOARD POPUP -->
     <div id="popup-board" class="popup popup-wide" style="display:none">
-      <h3>📜 NOTICE BOARD</h3>
-      <div id="board-notes"></div>
-      <div class="board-input-row">
-        <input type="text" id="board-input" maxlength="120" placeholder="Pin a note to the board…"/>
-        <button class="pop-btn" onclick="pinNote()">📌 Pin</button>
-      </div>
-      <button class="pop-close" onclick="closeAllPopups()">✕ Close</button>
+<header class="activity-header"><div><span class="activity-kicker">04 / COMMUNITY WALL</span><h3>Notice board</h3><p>Public posts stay on the board. Do not share private information.</p></div><button class="activity-x" onclick="closeAllPopups()" aria-label="Close">×</button></header><div class="activity-content"><form id="notice-form"><label for="board-input">Write a public note</label><textarea id="board-input" maxlength="120" rows="3" placeholder="Share a tip, thought or invitation…"></textarea><div class="form-footer"><span id="note-count">0 / 120</span><button class="pop-btn" type="submit">Pin note</button></div></form><div id="board-status" class="activity-feedback" role="status"></div><h4>Recent notes</h4><div id="board-notes"></div></div>
     </div>
 
     <!-- BOOKSHELF POPUP -->
     <div id="popup-shelf" class="popup popup-wide" style="display:none">
-      <h3>📚 ARCANE BOOKSHELF</h3>
-      <p class="shelf-subtitle">Community reading corner — click a book to read it</p>
-      <div id="shelf-books"></div>
-      <button class="pop-close" onclick="closeAllPopups()">✕ Close</button>
+<header class="activity-header"><div><span class="activity-kicker">03 / ARCANE ARCHIVES</span><h3>Library</h3><p>Take a seat and discover developer lore.</p></div><button class="activity-x" onclick="closeAllPopups()" aria-label="Close">×</button></header><div class="activity-content"><label for="book-search">Find a book</label><input id="book-search" type="search" placeholder="Search titles or authors…"><div id="shelf-books"></div></div>
     </div>
 
     <!-- BOOK READER -->
@@ -106,25 +79,14 @@
 
     <!-- CAULDRON POPUP -->
     <div id="popup-cauldron" class="popup" style="display:none">
-      <h3>🫕 THE CAULDRON</h3>
-      <p id="cauldron-msg">A mysterious brew bubbles within…</p>
-      <button class="pop-btn" onclick="stirCauldron()">🥄 Stir it</button>
-      <button class="pop-close" onclick="closeAllPopups()">✕ Step back</button>
+<header class="activity-header"><div><span class="activity-kicker">06 / THE ALCHEMIST</span><h3>Mystery cauldron</h3><p>Choose an ingredient and see what emerges.</p></div><button class="activity-x" onclick="closeAllPopups()" aria-label="Close">×</button></header><div class="activity-content"><div class="brew-art" aria-hidden="true">✧ 🫕 ✧</div><label for="brew-ingredient">Ingredient</label><select id="brew-ingredient"><option>Debug dust</option><option>Midnight coffee</option><option>Recursive root</option></select><button class="pop-btn" onclick="stirCauldron()">Stir the brew</button><p class="activity-feedback" id="cauldron-msg" role="status">The cauldron is waiting…</p></div>
     </div>
 
     <!-- MUSIC BOX POPUP -->
     <div id="popup-music" class="popup popup-music" style="display:none">
-      <h3>🎵 MUSIC BOX</h3>
-      <p>The enchanted music box hums with Spotify magic.</p>
-      <iframe
-        id="spotify-frame"
-        src="https://open.spotify.com/embed/playlist/37i9dQZF1DX5trt9i14X7j?utm_source=generator&theme=0"
-        width="100%" height="352" frameBorder="0" allowfullscreen=""
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy" style="border-radius:10px; margin-top:10px; display:block">
-      </iframe>
-      <button class="pop-close" onclick="closeAllPopups()">✕ Close</button>
+<header class="activity-header"><div><span class="activity-kicker">05 / THE JUKEBOX</span><h3>Music corner</h3><p>Choose your listening atmosphere. Playback is personal.</p></div><button class="activity-x" onclick="closeAllPopups()" aria-label="Close">×</button></header><div class="activity-content"><div class="music-art">♫</div><h4>Late-night focus</h4><p>A cozy soundtrack for coding and unwinding.</p><button class="pop-btn" id="load-music" onclick="loadMusic()">Open Spotify player</button><iframe id="spotify-frame" title="Spotify playlist" width="100%" height="352" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" loading="lazy" hidden></iframe><p class="activity-feedback">Spotify controls playback; other players cannot hear your music.</p></div>
     </div>
+
 
   </div>
 

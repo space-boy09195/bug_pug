@@ -8,6 +8,8 @@
 function escapeMarkup(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function closeAllPopups() {
   document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
+  activeActivity=null;
+  Object.keys(keysDown).forEach(k=>keysDown[k]=false);
 }
 function closeBook() {
   document.getElementById('book-reader').style.display = 'none';
@@ -33,7 +35,7 @@ const EAT_LINES = [
 ];
 
 function barAction(type) {
-  closeAllPopups();
+  if(!interactionAllowed('bar'))return;
   const lines = type === 'drink' ? DRINK_LINES : EAT_LINES;
   const line  = lines[Math.floor(Math.random() * lines.length)];
   const gesture = type === 'drink' ? 'drinking' : 'eating';
@@ -42,7 +44,7 @@ function barAction(type) {
   playGesture(myId, gesture);
   showBubble(myId, type === 'drink' ? '🍺 *glug glug*' : '🍖 *nom nom*');
 
-  sysMsg(myEmoji+' '+myNickname+' '+line);
+  document.getElementById('bar-receipt').textContent='Served! '+line;
 }
 
 /* ================================================================
@@ -52,7 +54,7 @@ let diceRolling = false;
 let myDiceScore = null;
 
 function rollDice() {
-  if (diceRolling) return;
+  if (!interactionAllowed('table2')||diceRolling) return;
   diceRolling = true;
 
   const d1el = document.getElementById('die1');
@@ -77,6 +79,7 @@ function rollDice() {
       document.getElementById('dice-score').textContent = `Total: ${myDiceScore}`;
       document.getElementById('dice-status').textContent = myDiceScore >= 10 ? '🎉 Big roll!' : myDiceScore <= 3 ? '😬 Rough luck…' : 'Not bad!';
       diceRolling = false;
+      updatePersonalBest(myDiceScore);
 
       // save score
       if (supabaseClient) {
@@ -114,7 +117,7 @@ async function loadDiceLeaderboard() {
   }
   const { data } = await supabaseClient
     .from('dice_scores').select('*').order('score', { ascending: false }).limit(8);
-  if (!data || !data.length) { board.innerHTML = ''; return; }
+  if (!data || !data.length) { board.textContent = 'No scores available yet.'; return; }
   board.innerHTML = '<h4>🏆 SCOREBOARD</h4>' + data.map((row, i) =>
     `<div class="dice-entry">
       <span class="${i===0?'winner':''}">${escapeMarkup(row.emoji)} ${escapeMarkup(row.nickname)}${i===0?' 👑':''}</span>
@@ -136,14 +139,16 @@ async function loadBoardNotes() {
   }
   const { data } = await supabaseClient
     .from('notes').select('*').order('created_at', { ascending: false }).limit(30);
-  if (data) data.forEach(n => renderNote(n));
+  if(data) data.reverse().forEach(n=>renderNote(n));
+  if(!data?.length)container.textContent='No notes available yet.';
 }
 
 function renderNote(note) {
   const container = document.getElementById('board-notes');
   if (!container) return;
-  const div = document.createElement('div');
-  div.className = 'board-note';
+  if(note.id&&[...container.children].some(el=>el.dataset.noteId===String(note.id)))return;
+  if(!container.children.length)container.textContent='';const div = document.createElement('div');
+  div.className = 'board-note';if(note.id)div.dataset.noteId=String(note.id);
   const time = new Date(note.created_at).toLocaleString([], {
     month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
   });
@@ -155,20 +160,21 @@ function renderNote(note) {
 }
 
 async function pinNote() {
+  if(!interactionAllowed('board'))return;
   const inp  = document.getElementById('board-input');
   const text = inp.value.trim();
-  if (!text) return;
-  inp.value = '';
+  if (!text||text.length>120||inp.disabled) return;
+  inp.disabled=true;
 
   if (!supabaseClient) {
     // demo mode — just render locally
     renderNote({ content: text, nickname: myNickname, emoji: myEmoji, created_at: new Date().toISOString() });
-    return;
+    inp.value='';inp.disabled=false;updateNoteCount();document.getElementById('board-status').textContent='Local note only (offline).';return;
   }
   const {error} = await supabaseClient.from('notes').insert({
     player_id: myId, nickname: myNickname, emoji: myEmoji, content: text
   });
-  if(error){inp.value=text;sysMsg('Note could not be saved. Please try again.');}
+  inp.disabled=false;if(error){document.getElementById('board-status').textContent='Could not save. Try again.';}else{inp.value='';updateNoteCount();document.getElementById('board-status').textContent='Note pinned.';await loadBoardNotes();}
   // renderNote will be called via realtime subscription
 }
 
@@ -219,14 +225,17 @@ const BOOKS = [
 function loadBookshelf() {
   const container = document.getElementById('shelf-books');
   container.innerHTML = '';
-  BOOKS.forEach(book => {
-    const el = document.createElement('div');
+  const search=document.getElementById('book-search').value.trim().toLowerCase();
+  const matches=BOOKS.filter(b=>(b.title+' '+b.author+' '+b.desc).toLowerCase().includes(search));
+  if(!matches.length)container.textContent='No matching books.';
+  matches.forEach(book => {
+    const el = document.createElement('button');el.type='button';
     el.className = 'shelf-book';
     el.innerHTML = `
       <div class="book-spine">${book.emoji}</div>
       <div class="book-info">
         <div class="book-title">${book.title}</div>
-        <div class="book-author">by ${book.author}</div>
+        <div class="book-author">by ${book.author}</div><div class="book-description">${book.desc}</div><span class="read-link">Read book →</span>
       </div>
     `;
     el.title = book.desc;
@@ -236,6 +245,7 @@ function loadBookshelf() {
 }
 
 function openBook(book) {
+  if(!interactionAllowed('shelf'))return;
   closeAllPopups();
   document.getElementById('book-reader-title').textContent = book.emoji + ' ' + book.title;
   document.getElementById('book-frame').src = book.file;
@@ -257,12 +267,26 @@ const CAULDRON_MSGS = [
 let cauldronMsgIndex = 0;
 
 function stirCauldron() {
+  if(!interactionAllowed('cauldron'))return;
   // trigger extra bubbles in canvas
   cauldronBubbling = true;
   setTimeout(() => { cauldronBubbling = false; }, 3000);
 
   const msg = CAULDRON_MSGS[cauldronMsgIndex % CAULDRON_MSGS.length];
   cauldronMsgIndex++;
-  document.getElementById('cauldron-msg').textContent = msg;
+  document.getElementById('cauldron-msg').textContent = document.getElementById('brew-ingredient').value+': '+msg;
   sysMsg(`🫕 ${escapeMarkup(myNickname)} stirred the cauldron… ${msg}`);
 }
+const MENU=[['☕','Midnight Coffee','Dark roast for late-night debugging','drink'],['🍵','Recursive Tea','A comforting herbal infusion','drink'],['🍺','Root Beer','Frothy virtual refreshment','drink'],['🥨','Pixel Pretzels','Warm and crunchy','eat'],['🥪','Stack Sandwich','Layered with goodness','eat'],['🍕','Deploy Pizza','A slice after a successful release','eat']];
+function orderItem(item){if(!interactionAllowed('bar'))return;playGesture(myId,item[3]==='drink'?'drinking':'eating');showBubble(myId,item[0]+' '+item[1]);document.getElementById('bar-receipt').textContent='Served: '+item[1]+' • Enjoy your break!';}
+function initMenu(){for(const item of MENU){const b=document.createElement('button');b.className='menu-item';b.innerHTML='<span class="menu-icon">'+item[0]+'</span><span><strong>'+item[1]+'</strong><small>'+item[2]+'</small></span><span class="menu-action">Order</span>';b.onclick=()=>orderItem(item);document.getElementById(item[3]==='drink'?'drink-menu':'food-menu').append(b);}}
+let personalBest=0;try{personalBest=Number(localStorage.getItem('bugpub.diceBest'))||0;}catch{}
+function updatePersonalBest(score){personalBest=Math.max(personalBest,score);document.getElementById('dice-best').textContent='Personal best: '+(personalBest||'—');try{localStorage.setItem('bugpub.diceBest',String(personalBest));}catch{}}
+const TRIVIA=[['Which Git command creates a local commit?',['git push','git commit','git clone'],1,'git commit records staged changes locally.'],['What does CSS primarily control?',['Database rows','Visual presentation','Network routing'],1,'CSS styles the layout and appearance.'],['Which value represents a missing object in JavaScript?',['null','true','42'],0,'null represents an intentional absence of a value.'],['What is a function calling itself called?',['Caching','Recursion','Compilation'],1,'Recursion repeats a problem through self-calls.'],['Which HTTP status means not found?',['200','404','201'],1,'404 indicates a requested resource was not found.']];
+let triviaIndex=0,triviaCorrect=0,triviaAnswered=false;
+function selectGame(game){if(!interactionAllowed('table2'))return;document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('selected',b.dataset.game===game));document.getElementById('dice-panel').hidden=game!=='dice';document.getElementById('trivia-panel').hidden=game!=='trivia';}
+function renderTrivia(){const q=TRIVIA[triviaIndex];triviaAnswered=false;document.getElementById('trivia-score').textContent='Question '+(triviaIndex+1)+' / '+TRIVIA.length+' • '+triviaCorrect+' correct';document.getElementById('trivia-question').textContent=q[0];document.getElementById('trivia-feedback').textContent='';document.getElementById('trivia-next').disabled=true;document.getElementById('trivia-next').textContent=triviaIndex===TRIVIA.length-1?'Play again':'Next question';const a=document.getElementById('trivia-answers');a.replaceChildren();q[1].forEach((v,i)=>{const b=document.createElement('button');b.className='menu-item';b.textContent=v;b.onclick=()=>{if(triviaAnswered||!interactionAllowed('table2'))return;triviaAnswered=true;if(i===q[2])triviaCorrect++;[...a.children].forEach((el,j)=>{el.disabled=true;el.classList.toggle('correct',j===q[2]);});document.getElementById('trivia-feedback').textContent=(i===q[2]?'Correct! ':'Not quite. ')+q[3];document.getElementById('trivia-score').textContent='Question '+(triviaIndex+1)+' / '+TRIVIA.length+' • '+triviaCorrect+' correct';document.getElementById('trivia-next').disabled=false;};a.append(b);});}
+function nextTrivia(){if(!triviaAnswered||!interactionAllowed('table2'))return;triviaIndex++;if(triviaIndex===TRIVIA.length){triviaIndex=0;triviaCorrect=0;}renderTrivia();}
+function updateNoteCount(){document.getElementById('note-count').textContent=document.getElementById('board-input').value.length+' / 120';}
+function loadMusic(){if(!interactionAllowed('music'))return;const frame=document.getElementById('spotify-frame');if(!frame.getAttribute('src'))frame.src='https://open.spotify.com/embed/playlist/37i9dQZF1DX5trt9i14X7j?theme=0';frame.hidden=false;document.getElementById('load-music').hidden=true;}
+window.addEventListener('DOMContentLoaded',()=>{initMenu();renderTrivia();updatePersonalBest(0);document.getElementById('book-search').addEventListener('input',loadBookshelf);document.getElementById('board-input').addEventListener('input',updateNoteCount);document.getElementById('notice-form').addEventListener('submit',e=>{e.preventDefault();pinNote();});});

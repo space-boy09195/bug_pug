@@ -32,3 +32,6 @@ Original pixel sprites, activity shortcuts, local exploration journal, player ro
 
 ## Chat upgrade
 Global chat uses Supabase Realtime Broadcast, no history is loaded or stored by this client. Private is the default tab; click a player to start a conversation. To enable persistent DMs, enable Anonymous Sign-ins in Supabase Authentication and run `supabase/chat_v2.sql` in SQL Editor. The migration revokes legacy public message access. Private history is tied to the anonymous Auth session in this browser; clearing site data loses access unless a permanent account is linked. Private messaging fails closed if migration/auth is unavailable. Reload all clients after deployment.
+
+## Activity update
+All six station interfaces are redesigned. Activity shortcuts route the player to a reachable adjacent floor tile; actions open only on arrival. Movement uses swept collision checks and equal tile-space speed for keyboard and pointer navigation. Trivia, personal dice best and journal are local features. Community leaderboard remains casual and requires the existing dice_scores table. Server-authoritative movement is not implemented.

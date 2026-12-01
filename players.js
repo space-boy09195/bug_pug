@@ -32,12 +32,12 @@ async function initPub() {
   myX = 40 + Math.random()*8;
   myY = 78 + Math.random()*5;
 
-  // canvas + render loop started in game.js
+  // Input starts after registration to avoid moving before identity is resolved.
   initCanvas();
-  setupInput();
 
   if (SUPABASE_URL === 'YOUR_SUPABASE_PROJECT_URL') {
     addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
+    setupInput();
     connectionStatus('Offline mode');
     sysMsg('⚠️ Demo mode — add Supabase keys for multiplayer!');
     return;
@@ -102,6 +102,7 @@ async function initPub() {
 
   addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
   updateCount(Object.keys(players).length);
+  setupInput();
 }
 
 /* ----------------------------------------------------------------
@@ -174,7 +175,7 @@ function setupInput() {
   window.addEventListener('keydown', e => {
     if (e.target === document.getElementById('chat-input')) return;
     if (e.target === document.getElementById('board-input')) return;
-    if (e.target.matches?.('input,textarea,button,iframe,[contenteditable]')) return;
+    if (e.target.matches?.('input,textarea,button,select,iframe,[contenteditable]')) return;
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)) e.preventDefault();
     keysDown[e.key] = true;
   });
@@ -185,14 +186,11 @@ function setupInput() {
   // movement loop
   (function loop(now = performance.now()) {
     const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
-    const ox=myX, oy=myY;
-    let moved = false;
-    if (keysDown['ArrowUp']    || keysDown['w'] || keysDown['W']) { myY -= STEP * .35 * dt; moved = true; }
-    if (keysDown['ArrowDown']  || keysDown['s'] || keysDown['S']) { myY += STEP * .35 * dt; moved = true; }
-    if (keysDown['ArrowLeft']  || keysDown['a'] || keysDown['A']) { myX -= STEP * .35 * dt; moved = true; }
-    if (keysDown['ArrowRight'] || keysDown['d'] || keysDown['D']) { myX += STEP * .35 * dt; moved = true; }
-    if(moved) {walkTarget=null; if(blocked(myX,oy))myX=ox; if(blocked(myX,myY))myY=oy; if(myX!==ox||myY!==oy)moveSelf();}
-    else if(walkTarget) advanceWalk(dt);
+    const locked=!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
+    const dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
+    const dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
+    if(!locked&&(dx||dy)){cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/.32,y=myY+dy/length*.085*dt/.2;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy)moveSelf();}
+    else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);
   })();
 }

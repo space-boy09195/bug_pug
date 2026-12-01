@@ -71,39 +71,12 @@ function onCanvasClick(e) {
   const { tc, tr } = getTile(e);
   const obj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h);
 
-  if (obj) {
-    recordVisit(obj.id);
-    if (obj.popup) {
-      closeAllPopups();
-      const pop = document.getElementById(obj.popup);
-      if (pop) {
-        const r   = canvas.getBoundingClientRect();
-        const px  = Math.max(8,Math.min(e.clientX - r.left + 12, r.width - 328));
-        const py  = Math.max(e.clientY - r.top  - 80, 10);
-        pop.style.left = px + 'px';
-        pop.style.top  = py + 'px';
-        pop.style.display = 'flex';
-        pop.style.left = Math.max(8,Math.min(px,r.width-pop.offsetWidth-8))+'px';
-        pop.style.top = Math.max(8,Math.min(py,r.height-pop.offsetHeight-8))+'px';
-        // trigger any load hooks
-        if (obj.id === 'board')    loadBoardNotes();
-        if (obj.id === 'shelf')    loadBookshelf();
-        if (obj.id === 'table2')   loadDiceLeaderboard();
-      }
-    } else if (obj.id === 'fire') {
-      sysMsg('🔥 ' + (myNickname||'Someone') + ' warmed themselves by the fire');
-    } else if (obj.id === 'barrel') {
-      sysMsg('🛢️ ' + (myNickname||'Someone') + ' sniffed the legacy barrel and immediately regretted it');
-    } else if (obj.id === 'table1') {
-      sysMsg('🪑 ' + (myNickname||'Someone') + ' settled into the corner table');
-    }
-    return;
-  }
+  if(obj){requestActivity(obj);return;}
 
   // click-to-move
   closeAllPopups();
   const r = document.getElementById('pub-room').getBoundingClientRect();
-  setWalkTarget(clamp(((e.clientX-r.left)/r.width)*100,2,98),clamp(((e.clientY-r.top)/r.height)*100,5,98));
+  if(!setWalkTarget(((e.clientX-r.left)/r.width)*100,((e.clientY-r.top)/r.height)*100))return;
   const rip = document.createElement('div'); rip.className = 'ripple';
   rip.style.left = (e.clientX - r.left) + 'px';
   rip.style.top  = (e.clientY - r.top)  + 'px';
@@ -146,6 +119,7 @@ function drawRoom() {
   drawCandle(22, 13);
   drawCandle(7, 16);
   drawAmbientLight();
+  if(walkTarget){const pts=[walkTarget,...route];ctx.save();ctx.strokeStyle='#eac58a99';ctx.lineWidth=2;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(myX*W/100,myY*H/100);pts.forEach(p=>ctx.lineTo(p.x*W/100,p.y*H/100));ctx.stroke();ctx.restore();}
 
   if (hoveredObj) {
     ctx.fillStyle = 'rgba(180,143,224,.08)';
