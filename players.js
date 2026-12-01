@@ -143,7 +143,7 @@ function hop(id) {
 /* Activity pose and short gestures are visual-only, never carry chat content. */
 const POSES=new Set(['idle','sitting','playing','reading','listening','brewing','writing','warming']);
 const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand','dance','wave','clap','laugh','shrug','sleep','sing']);
-const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300,dance:4200,wave:2400,clap:2600,laugh:2500,shrug:2000,sleep:5500,sing:4200};
+const ACTIVITY_DURATION={eating:5200,drinking:4100,rolling:1450,celebrate:1800,stirring:3400,pinning:1500,thinking:1900,stand:300,dance:8200,wave:2400,clap:2600,laugh:2500,shrug:2000,sleep:5500,sing:4200};
 const FOOD_PROPS=new Set(['☕','🍵','🍺','🥨','🥪','🍕']);
 let activityChannel=null,activityReady=false;
 function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture,item:gesture?players[myId]?.gestureItem||null:null,seat:players[myId]?.seat||null,freeSit:players[myId]?.freeSit||null,direction:players[myId]?.direction||'down',heading:players[myId]?.targetHeading??0}}).catch(()=>{});}
