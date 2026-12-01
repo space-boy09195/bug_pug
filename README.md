@@ -98,3 +98,5 @@ Space jumps (650ms arc, no obstacle bypass), Sit/Stand remains a HUD action and 
 Activity refresh: grouped directory (G) replaces crowded activity HUD, larger responsive floating windows, two-axis circular darts with hit markers and personal best, rune cards with match feedback and best moves, illustrated fishing with bobber and bite timer, dance selection cards, bar tabs, improved dice/trivia controls and consistent warm UI. Arcade records are browser-local; dice reset no longer deletes the online score.
 
 Expanded 76×50 map: courtyard with outdoor pond and patio, staircase-linked separate upstairs lounge and quiet corner. All five new activity gestures animate actual character limbs and 3D props. Multiplayer uses existing position and gesture fields; upstairs is a separate level connected by staircase transition, not stacked geometry.
+
+Courtyard layout v23: clear east exit promenade, relocated staircase alcove and doorway, oval stone pond with dock and lily pads, defined patio and planting beds, collision matching visible obstacles.

@@ -15,12 +15,12 @@ else if(id==='fire')rect(x-.12,y,w+.24,h*.70+.17,3.37);
 else if(id==='shelf')rect(x-.025,y,w+.05,h+.03,2.27);
 else if(id==='board')rect(x,y+.12,w,.38,2.08);
 else if(id==='music')rect(x+.25,y+.4,w-.5,h-.8,1.91);
-else if(id==='stage'){rect(x+.10,y+.10,w-.20,.35,2.1);}else if(id.startsWith('stairs'))rect(x,y,w,h,2.2);else rect(x,y,w,h,1.55);
+else if(id==='stage'){rect(x+.10,y+.10,w-.20,.35,2.1);}else if(id.startsWith('stairs'))rect(x-.1,y-.12,w+.2,h+.24,3.1);else if(id==='fishing'){shapes.push({x:x+w/2,y:y+h/2,rx:w*.48,ry:h*.47,z:.33});for(const X of [x+w/2-1.18,x+w/2+1.28])rect(X,y+h/2-h*.47-.47,.14,.14,.48);}else rect(x,y,w,h,1.55);
 for(const slot of seatSlots(o))rect(slot.x-.39,slot.y-.32,.78,.65,.61);
 }
-for(const [x,y] of [[54,2],[73,2],[73,7],[74,13],[73,25],[55,31],[70,32]])disc(x,y,.24,2.5);for(const [x,y] of [[55,15],[71,15],[60,30],[60,3]])rect(x-.12,y-.12,.24,.24,1.6);rect(54,33,19.75,.15,.8);return collisionShapes=shapes;}
+for(const [x,y] of [[54.5,3],[72.9,2.4],[55.2,9],[74,12.4],[55,24],[56,30],[73.8,31.7]])disc(x,y,.85,2.8);for(const [x,y] of [[58.8,14.4],[64.4,19.7],[58.8,30],[64.4,3]])rect(x-.18,y-.18,.36,.36,1.8);for(const [x,y] of [[56.7,5.2],[56.7,11.5],[56.7,26.2],[71.8,13],[71.8,20.1]])rect(x-.65,y-.33,1.3,.66,.52);rect(54,33,20.5,.18,.88);return collisionShapes=shapes;}
 const BODY_RADIUS=.23;
-function shapeHits(s,x,y,pad){if(s.r!==undefined)return Math.hypot(x-s.x,y-s.y)<s.r+pad;const dx=Math.max(s.x-x,0,x-s.x-s.w),dy=Math.max(s.y-y,0,y-s.y-s.h);return Math.hypot(dx,dy)<pad;}
+function shapeHits(s,x,y,pad){if(s.rx!==undefined)return ((x-s.x)/(s.rx+pad))**2+((y-s.y)/(s.ry+pad))**2<1;if(s.r!==undefined)return Math.hypot(x-s.x,y-s.y)<s.r+pad;const dx=Math.max(s.x-x,0,x-s.x-s.w),dy=Math.max(s.y-y,0,y-s.y-s.h);return Math.hypot(dx,dy)<pad;}
 function blocked(x,y){const tx=x*WX,ty=y*WY;if((ty>34.35&&ty<35.5)||(ty>34&&tx>52))return true;if(tx<BODY_RADIUS+.08||tx>COLS-BODY_RADIUS-.08||ty<BODY_RADIUS+.08||ty>ROWS-BODY_RADIUS-.08)return true;return worldCollisionShapes().some(s=>shapeHits(s,tx,ty,BODY_RADIUS));}
 function navNotice(s){document.getElementById('navigation-status').textContent=s;}
 function cancelWalk(){queuedFloorActivity=null;route=[];walkTarget=null;pendingActivity=null;pendingSeat=null;pendingFloorSit=false;}
