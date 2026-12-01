@@ -1,7 +1,50 @@
 /* Expanded courtyard and stair-linked upper level. */
 let queuedFloorActivity=null;
-function travelStairs(id){const next=queuedFloorActivity;queuedFloorActivity=null;closeAllPopups();cancelWalk();const up=id==='stairsUp';myX=(up?44.5:49.5)/WX;myY=(up?40:15.7)/WY;moveSelf();const p=players[myId];if(p){p.standFrom=null;p.prevDisplay=null;p.displayPos=[myX,myY];}recordVisit(id);navNotice(up?'Second floor • Upstairs lounge':'First floor • Main tavern');if(next){const o=OBJECTS.find(v=>v.id===next);if(o)requestActivity(o);}}
-function drawExpansionStation(o){if(!o.id.startsWith('stairs'))return false;const {x,y,w,h,id}=o;const up=id==='stairsUp',step=h/12;box3(x-.1,y-.12,w+.2,h+.24,.12,ART.stone,id);for(let i=0;i<12;i++){const z=(up?12-i:i+1)*.19,Y=y+i*step;box3(x+.18,Y,w-.36,step+.005,z,ART.oak,id);box3(x+.16,Y+step-.055,w-.32,.07,.055,ART.brass,id,z-.03);}for(const X of [x+.08,x+w-.20]){for(let i=0;i<4;i++){const k=i*4,yy=y+k*step,z=(up?12-k:k+1)*.19;box3(X,yy,.13,.13,z+.78,ART.oak,id);}for(let i=0;i<12;i++){const Y=y+i*step,z=(up?12-i:i+1)*.19;box3(X-.03,Y,.19,step+.02,.13,ART.oak,id,z+.76);}}return true;}
+function travelStairs(id){const next=queuedFloorActivity;queuedFloorActivity=null;closeAllPopups();cancelWalk();const up=id==='stairsUp';myX=(up?47.5:49.5)/WX;myY=(up?42.85:13.85)/WY;moveSelf();const p=players[myId];if(p){p.standFrom=null;p.prevDisplay=null;p.displayPos=[myX,myY];}recordVisit(id);navNotice(up?'Second floor • Upstairs lounge':'First floor • Main tavern');if(next){const o=OBJECTS.find(v=>v.id===next);if(o)requestActivity(o);}}
+/* Solid timber staircase, continuous sloping handrails, real landing and framed exit.
+   Stair transfer remains level-based, so the high landing ends at a doorway, not an exposed drop. */
+function stairPrism(x0,x1,y0,y1,z0,z1,depth,id,colors=ART.oak){
+ const A=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z1],[x0,y1,z1]],B=A.map(v=>[v[0],v[1],v[2]-depth]);
+ face(A,colors[0],id);for(let i=0;i<4;i++)face([A[i],B[i],B[(i+1)%4],A[(i+1)%4]],colors[i%2?2:1],id);
+}
+function drawExpansionStation(o){if(!o.id.startsWith('stairs'))return false;
+ const {x,y,w,h,id}=o,up=true,high=2.35,N=12,landing=1.10,run=h-landing,step=run/N;
+ const level=q=>up?high*(1-q):high*q;
+ const start=up?y+landing:y,end=up?y+h:y+run,topY=up?y:y+run;
+ const trim=['#c39a62','#9d7045','#775033'],wood=['#b98c55','#8a603c','#68472e'],dark=['#89613e','#68472e','#4d3527'];
+ // Continuous closed side stringers keep the lower structure from appearing as floating steps.
+ box3(x+.04,y+.02,w-.08,h-.04,.08,dark,id);
+ stairPrism(x+.08,x+.27,start,end,level(0)+.13,level(1)+.13,.24,id,dark);
+ stairPrism(x+w-.27,x+w-.08,start,end,level(0)+.13,level(1)+.13,.24,id,dark);
+ for(let i=0;i<N;i++){const Y=start+i*step,z=up?level(i/N):level((i+1)/N);
+  box3(x+.24,Y,w-.48,step+.003,z,wood,id);
+  box3(x+.19,Y+.012,w-.38,step-.025,.075,trim,id,z);
+  const noseY=up?Y+step-.045:Y;
+  box3(x+.17,noseY,w-.34,.055,.055,trim,id,z+.024);
+ }
+ // Solid landing, aligned with uppermost tread; timber portal indicates the floor transition.
+ box3(x+.12,topY,w-.24,landing,high,dark,id);
+ artPlankTop(x+.16,topY+.04,w-.32,landing-.08,high+.078,id);
+ const portalY=up?y+.06:y+h-.20;
+ for(const X of [x+.20,x+w-.40])box3(X,portalY,.20,.17,1.65,wood,id,high);
+ box3(x+.20,portalY,w-.40,.17,.19,trim,id,high+1.59);
+ const Y=portalY+(up?.18:-.012);
+ face([[x+.40,Y,high+.08],[x+w-.40,Y,high+.08],[x+w-.40,Y,high+1.59],[x+.40,Y,high+1.59]],'#30271e',id);
+ face([[x+.57,Y+(up?.003:-.003),high+.18],[x+w-.57,Y+(up?.003:-.003),high+.18],[x+w-.57,Y+(up?.003:-.003),high+1.43],[x+.57,Y+(up?.003:-.003),high+1.43]],'#513d2b',id);
+ // Rail endpoints are shared exactly by adjacent pieces; no floating disconnected blocks.
+ for(const X of [x+.09,x+w-.23]){
+   const rail=.13,railHeight=.84;
+   for(let i=0;i<=N;i+=2){const q=i/N,Y=start+q*run-.065,z=level(q)+.065;
+    box3(X,Y,rail,rail,railHeight,wood,id,z);
+   }
+   stairPrism(X-.035,X+rail+.035,start-.065,end+.065,level(0)+railHeight+.065,level(1)+railHeight+.065,.115,id,trim);
+   const ly=up?topY+.09:topY+landing-.20;
+   box3(X,ly,rail,rail,railHeight,wood,id,high+.065);
+   const lo=up?ly:start+run-.065,hi=up?start+.065:ly+.13;
+   box3(X-.035,lo,rail+.07,hi-lo,.115,trim,id,high+railHeight-.05);
+ }
+ return true;
+}
 function drawExpansion(){
 // Clear central promenade; patio to the north and pond to the south.
 artQuad(52.36,.25,23.4,33.4,.060,'#5b754b');

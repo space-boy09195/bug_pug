@@ -100,3 +100,5 @@ Activity refresh: grouped directory (G) replaces crowded activity HUD, larger re
 Expanded 76×50 map: courtyard with outdoor pond and patio, staircase-linked separate upstairs lounge and quiet corner. All five new activity gestures animate actual character limbs and 3D props. Multiplayer uses existing position and gesture fields; upstairs is a separate level connected by staircase transition, not stacked geometry.
 
 Courtyard layout v23: clear east exit promenade, relocated staircase alcove and doorway, oval stone pond with dock and lily pads, defined patio and planting beds, collision matching visible obstacles.
+
+Staircase v24: continuous sloped timber rails and stringers, consistent risers/treads, solid landing with framed floor-transition doorway. Navigation approaches the low end only. Both stair entries remain portal transitions, not continuous vertically stacked floors.
