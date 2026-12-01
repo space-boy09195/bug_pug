@@ -38,3 +38,6 @@ All six station interfaces are redesigned. Activity shortcuts route the player t
 
 ## World and animation refresh
 The common room now has smaller peripheral stations and a larger open center, dedicated external HUD and collapsible chat. Shared station transforms keep the renderer, hit targets and collision bounds aligned. Characters use original procedural directional four-frame walking sprites with animated legs and antennae. All gameplay remains client-side compatible with existing normalized Supabase coordinates; reload clients together after the layout update.
+
+## Persistent character and activity animation
+The nickname and chosen persona are remembered locally and onboarding is skipped on refresh. Change character resets the appearance, not Supabase Auth or private inbox. Anonymous Auth is still needed for persistent DMs; guest ID is only a fallback. Activity poses and short gestures are broadcast live without message content and are not persisted. Seating is a crouched pose at the reachable approach to a table or bar, not an authoritative reserved chair slot. Remote animations are best-effort realtime visual effects.

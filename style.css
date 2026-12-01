@@ -346,3 +346,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 .player:not(:has(.is-self)){transition:left .145s linear,top .145s linear}
 @media(max-width:900px){#app{gap:8px;padding:7px}#sidebar{width:270px}#tavern-tools button{min-width:55px;font-size:15px;padding:5px}}
 @media(max-width:640px){#app{padding:5px;gap:5px}#game-column{gap:4px}#game-hud{padding:4px;gap:3px}#tavern-tools{gap:3px}#tavern-tools button{min-width:40px;font-size:12px;padding:3px}#move-hint{font-size:11px}#move-hint small{font-size:10px}#sidebar{width:100%;height:39dvh;min-height:180px}#chat-toggle{font-size:12px;padding:4px}#header{gap:4px}.room-banner small{display:none}.player-emoji .bug-sprite{width:30px;height:30px}}
+
+/* Activity states and profile controls */
+#character-edit{background:#28222e;color:#e8d3b4;border:1px solid #6c5947;border-radius:6px;padding:6px 10px;font:16px var(--retro-font);cursor:pointer}
+.player .bug-sprite{transition:transform .18s ease-out;transform-origin:50% 90%}
+.player.seated .bug-sprite{transform:translateY(3px)}
+.player[data-gesture="stand"] .bug-sprite{animation:stand-up .25s ease-out}
+.player[data-gesture="celebrate"] .bug-sprite{animation:celebration .4s ease-in-out 3}
+.player[data-pose="listening"] .bug-sprite{animation:music-sway 1.2s ease-in-out infinite}
+@keyframes stand-up{from{transform:translateY(4px) scaleY(.8)}to{transform:none}}
+@keyframes celebration{50%{transform:translateY(-7px)}}
+@keyframes music-sway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@media(max-width:640px){#character-edit{font-size:12px;padding:4px}}

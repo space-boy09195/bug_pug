@@ -29,6 +29,7 @@ let   lastSyncTime = 0;
 ---------------------------------------------------------------- */
 async function initPub() {
   myId = 'bug_' + (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
+  try{const saved=localStorage.getItem('bugpub.guestId');if(saved&&/^bug_[a-z0-9-]{8,80}$/i.test(saved))myId=saved;else localStorage.setItem('bugpub.guestId',myId);}catch{}
   myX = 43 + Math.random()*10;
   myY = 82 + Math.random()*4;
 
@@ -66,6 +67,7 @@ async function initPub() {
       .subscribe(status => connectionStatus(status === 'SUBSCRIBED' ? 'Live' : 'Reconnecting…'));
 
     await connectChat();
+    connectActivityAnimations();
 
     // subscribe to notice board
     supabaseClient.channel('notes_ch')
@@ -79,9 +81,7 @@ async function initPub() {
         loadDiceLeaderboard();
       }).subscribe();
 
-    window.addEventListener('beforeunload', async () => {
-      await supabaseClient.from('players').delete().eq('id', myId);
-    });
+    // Heartbeat expiry handles refresh/disconnect without a late delete racing the next join.
 
     setInterval(async () => {
       if (!supabaseClient) return;
@@ -124,7 +124,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
     e = { id, nick, emoji, x, y, el, em, isSelf };
     players[id] = e;
   }
-  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
+  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){if(!e.isSelf&&e.pose){e.pose='idle';e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
   e.x = x; e.y = y;
   e.el.style.left = x + '%';
   e.el.style.top  = y + '%';
@@ -141,15 +141,14 @@ function hop(id) {
   e.lastMotion=performance.now();
 }
 
-/* Play a gesture animation on a player's emoji */
-function playGesture(id, gesture) {
-  const e = players[id]; if (!e) return;
-  e.em.classList.remove('drinking', 'eating', 'moving');
-  void e.em.offsetWidth;
-  e.em.classList.add(gesture);
-  setTimeout(() => e.em.classList.remove(gesture), 2000);
-}
-
+/* Activity pose and short gestures are visual-only, never carry chat content. */
+const POSES=new Set(['idle','sitting','playing','reading','listening','brewing','writing','warming']);
+const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand']);
+let activityChannel=null,activityReady=false;
+function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture}}).catch(()=>{});}
+function setActivityPose(pose='idle',broadcast=true){const p=players[myId];if(!p||!POSES.has(pose))return;if(p.pose!==pose){p.pose=pose;p.poseAt=performance.now();p.gesture=null;if(broadcast)sendActivity(pose,null);}}
+function playGesture(id,gesture){const p=players[id];if(!p||!GESTURES.has(gesture))return;p.gesture=gesture;p.gestureAt=performance.now();p.gestureUntil=p.gestureAt+({rolling:800,stand:260,thinking:1100}[gesture]||1600);if(id===myId)sendActivity(p.pose||'idle',gesture);}
+function connectActivityAnimations(){activityChannel=supabaseClient.channel('bugpub-activity-v1',{config:{broadcast:{self:false}}});activityChannel.on('broadcast',{event:'pose'},({payload:m})=>{if(!m||m.id===myId||!POSES.has(m.pose))return;const p=players[m.id];if(!p)return;p.pose=m.pose;p.poseAt=performance.now();p.gesture=null;if(GESTURES.has(m.gesture))playGesture(m.id,m.gesture);}).subscribe(s=>{activityReady=s==='SUBSCRIBED';if(activityReady)sendActivity(players[myId]?.pose||'idle',null);});}
 function onPlayerChange({ eventType: et, new: p, old }) {
   if (et === 'INSERT' && p.id !== myId) {
     addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
@@ -189,7 +188,7 @@ function setupInput() {
     const locked=!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
     const dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     const dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
-    if(!locked&&(dx||dy)){cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/.32,y=myY+dy/length*.085*dt/.2;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy)moveSelf();}
+    if(!locked&&(dx||dy)){if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/.32,y=myY+dy/length*.085*dt/.2;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy)moveSelf();}
     else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);
   })();
