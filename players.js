@@ -124,7 +124,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
     e = { id, nick, emoji, x, y, el, em, isSelf };
     players[id] = e;
   }
-  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){if(!e.isSelf&&e.pose){e.pose='idle';e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
+  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){if(!e.isSelf&&e.pose){e.pose='idle';e.seat=null;e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
   e.x = x; e.y = y;
   placePlayer(e);
 }
@@ -143,10 +143,10 @@ function hop(id) {
 const POSES=new Set(['idle','sitting','playing','reading','listening','brewing','writing','warming']);
 const GESTURES=new Set(['drinking','eating','rolling','celebrate','stirring','pinning','thinking','stand']);
 let activityChannel=null,activityReady=false;
-function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture}}).catch(()=>{});}
+function sendActivity(pose,gesture){if(activityReady&&activityChannel)activityChannel.send({type:'broadcast',event:'pose',payload:{id:myId,pose,gesture,seat:players[myId]?.seat||null,direction:players[myId]?.direction||'down'}}).catch(()=>{});}
 function setActivityPose(pose='idle',broadcast=true){const p=players[myId];if(!p||!POSES.has(pose))return;if(p.pose!==pose){p.pose=pose;p.poseAt=performance.now();p.gesture=null;if(broadcast)sendActivity(pose,null);}}
 function playGesture(id,gesture){const p=players[id];if(!p||!GESTURES.has(gesture))return;p.gesture=gesture;p.gestureAt=performance.now();p.gestureUntil=p.gestureAt+({rolling:800,stand:260,thinking:1100}[gesture]||1600);if(id===myId)sendActivity(p.pose||'idle',gesture);}
-function connectActivityAnimations(){activityChannel=supabaseClient.channel('bugpub-activity-v1',{config:{broadcast:{self:false}}});activityChannel.on('broadcast',{event:'pose'},({payload:m})=>{if(!m||m.id===myId||!POSES.has(m.pose))return;const p=players[m.id];if(!p)return;p.pose=m.pose;p.poseAt=performance.now();p.gesture=null;if(GESTURES.has(m.gesture))playGesture(m.id,m.gesture);}).subscribe(s=>{activityReady=s==='SUBSCRIBED';if(activityReady)sendActivity(players[myId]?.pose||'idle',null);});}
+function connectActivityAnimations(){activityChannel=supabaseClient.channel('bugpub-activity-v1',{config:{broadcast:{self:false}}});activityChannel.on('broadcast',{event:'pose'},({payload:m})=>{if(!m||m.id===myId||!POSES.has(m.pose))return;const p=players[m.id];if(!p)return;p.pose=m.pose;p.seat=['sitting','playing'].includes(m.pose)&&OBJECTS.flatMap(seatSlots).some(s=>s.id===m.seat)?m.seat:null;if(['up','down','left','right'].includes(m.direction))p.direction=m.direction;p.poseAt=performance.now();p.gesture=null;if(GESTURES.has(m.gesture))playGesture(m.id,m.gesture);}).subscribe(s=>{activityReady=s==='SUBSCRIBED';if(activityReady)sendActivity(players[myId]?.pose||'idle',null);});}
 function onPlayerChange({ eventType: et, new: p, old }) {
   if (et === 'INSERT' && p.id !== myId) {
     addOrUpdatePlayer(p.id, p.nickname, p.emoji, p.x, p.y, false);
@@ -184,8 +184,9 @@ function setupInput() {
   (function loop(now = performance.now()) {
     const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
     const locked=!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
-    const dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
-    const dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
+    let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
+    let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
+    if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx+.32*dy/camera.tilt,v=dy/camera.tilt;dx=u*c+v*s;dy=-u*s+v*c;}
     if(!locked&&(dx||dy)){if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/.32,y=myY+dy/length*.085*dt/.2;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy)moveSelf();}
     else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);

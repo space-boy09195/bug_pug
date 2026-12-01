@@ -43,7 +43,7 @@
 
 <div id="app">
   <main id="game-column"><div id="pub-room" tabindex="0">
-    <canvas id="pub-canvas"></canvas>
+    <canvas id="pub-canvas"></canvas><div id="camera-controls" aria-label="Camera controls"><button onclick="changeView(-Math.PI/8)" title="Rotate left">↶</button><button onclick="changeView(Math.PI/8)" title="Rotate right">↷</button><button onclick="changeView(0,0,-.1)" title="Lower camera">↓</button><button onclick="changeView(0,0,.1)" title="Raise camera">↑</button><button onclick="changeView(0,-.15)" title="Zoom out">−</button><button onclick="changeView(0,.15)" title="Zoom in">+</button><button onclick="resetView()" title="Reset camera">Reset</button></div>
     <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Walk to a station to interact</small></div>
 
     <!-- BAR POPUP -->
