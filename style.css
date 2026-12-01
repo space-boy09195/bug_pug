@@ -402,3 +402,5 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 #pub-room #journal.floating-window{display:flex}#pub-room #journal[hidden]{display:none!important}#pub-room #journal.floating-window>p,#pub-room #journal.floating-window .journal-progress{padding:0 12px;font-size:12px}#pub-room #journal-items{overflow:auto;min-height:0;padding:0 12px 18px;font-size:13px}
 .window-resize{position:absolute;bottom:0;right:0;z-index:2;cursor:nwse-resize;touch-action:none;width:22px;height:22px;color:#e8c68b;background:#36392e;border:0;border-radius:5px 0 0 0;font:14px system-ui;padding:0}.window-dragging iframe{pointer-events:none}.window-dragging .activity-header{cursor:grabbing!important}
 @media(max-width:640px){#pub-room .floating-window .activity-header h3{font-size:16px}#pub-room .floating-window .activity-header p{display:none}}
+
+#camera-controls button{transition:background .15s,color .15s}#camera-controls button:active{background:#927449;color:#fff4dc}.floating-window .activity-feedback{line-height:1.45}.player-name{pointer-events:none}
