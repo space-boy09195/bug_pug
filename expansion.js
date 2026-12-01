@@ -56,14 +56,13 @@ for(const [x,y] of [[54.5,3],[72.9,2.4],[55.2,9],[74,12.4],[55,24],[56,30],[73.8
 for(const [x,y] of [[58.8,14.4],[64.4,19.7],[58.8,30],[64.4,3]]){box3(x-.18,y-.18,.36,.36,.13,ART.stone);box3(x-.10,y-.10,.20,.20,1.55,ART.oak);artLantern(x,y,1.55);}
 for(const [x,y] of [[56.7,5.2],[56.7,11.5],[56.7,26.2],[71.8,13],[71.8,20.1]]){box3(x-.65,y-.33,1.3,.66,.16,ART.stone);artQuad(x-.56,y-.24,1.12,.48,.165,'#574635');for(let i=0;i<5;i++){const X=x-.45+i*.22;for(let k=0;k<3;k++){const a=k*2.1+i;face([[X,y,.17],[X+.12*Math.cos(a),y+.12*Math.sin(a),.52],[X+.18*Math.cos(a+.6),y+.18*Math.sin(a+.6),.35]],i%2?'#75934e':'#42683e');}artCylinder(X,y,.43,.075,.045,i%2?'#c8a57f':'#d4b96c',null,6,.06);}}
 for(let i=0;i<8;i++){const x=54+i*2.9;box3(x,33,.18,.18,.88,ART.oak);if(i<7){box3(x,33.04,2.9,.10,.13,ART.oak,null,.60);box3(x,33.04,2.9,.10,.10,ART.oak,null,.25);}}
-for(const [X,Y,W,H] of [[.15,35.6,51.5,1.4],[.15,37,45.85,5],[49,37,2.65,5],[.15,42,51.5,7.7]]){artQuad(X,Y,W,H,.062,'#674b32');artPlankTop(X,Y,W,H,.065);}drawUpperFixtures();for(const [x,y] of [[3,36.5],[23,36.5],[42,36.5],[3,48],[23,48],[42,48]])artLantern(x,y,1.9);
+for(const [X,Y,W,H] of [[.15,35.6,51.5,1.4],[.15,37,45.85,5],[49,37,2.65,5],[.15,42,51.5,7.7]]){artQuad(X,Y,W,H,.062,'#674b32');artPlankTop(X,Y,W,H,.065);}drawUpperFixtures();drawUpperArchitecture();
 }
 const UPPER_FIXTURES=[{kind:'shelf',x:3,y:36.7,w:5,h:1.05},{kind:'shelf',x:27,y:36.7,w:7,h:1.05},{kind:'desk',x:39,y:37,w:4,h:1.6},{kind:'cabinet',x:39,y:46,w:4,h:1.3},{kind:'planter',x:2,y:47,w:1.2,h:1.2},{kind:'planter',x:24,y:47,w:1.2,h:1.2}];
 function drawUpperFixtures(){for(const o of UPPER_FIXTURES){const {x,y,w,h,kind}=o;if(kind==='shelf'){box3(x,y,w,h,2.1,ART.oak);for(let j=0;j<3;j++){box3(x+.12,y+h-.03,w-.24,.10,.08,ART.oak,null,.42+j*.55);for(let i=0;i<Math.floor(w/.33);i++){const X=x+.16+i*.33;box3(X,y+.18,.24,h-.20,.30+artNoise(i,j)*.12,[['#a77d50','#815039','#68412c'],['#84936b','#566e4b','#40513a'],['#91768e','#6b536c','#4b384b']][(i+j)%3],null,.49+j*.55);}}}else if(kind==='bench'){box3(x,y,w,h,.22,ART.oak);box3(x+.12,y+.12,w-.24,h-.24,.18,['#92735a','#694e3b','#4d392e'],null,.42);box3(x,y,.20,h,.70,ART.oak,null,.60);box3(x+.18,y,.20,h,.52,['#92735a','#694e3b','#4d392e'],null,.65);for(const Y of [y,y+h-.17])box3(x,Y,w,.17,.24,ART.oak,null,.60);}else if(kind==='planter'){artCylinder(x+w/2,y+h/2,.06,.52,.45,'#9a6d49',null,10,.62);for(let i=0;i<8;i++){const a=i*Math.PI/4,X=x+w/2,Y=y+h/2;face([[X,Y,.47],[X+.48*Math.cos(a),Y+.48*Math.sin(a),1.18],[X+.25*Math.cos(a+.7),Y+.25*Math.sin(a+.7),.72]],i%2?'#799653':'#486c41');}}else{box3(x,y,w,h,.86,ART.oak);box3(x-.04,y-.04,w+.08,h+.08,.14,ART.oak,null,.86);artPlankTop(x,y,w,h,1.005);artLantern(x+w-.4,y+.3,1.01);if(kind==='desk'){box3(x+.7,y+.35,.75,.55,.08,['#cdb98c','#a2885b','#715338'],null,1.01);artQuad(x+.74,y+.39,.67,.47,1.095,'#dfcfaa');}}}
  // Reading and lounge rugs have matching narrow borders, with a clear central hall.
  for(const [x,y,w,h] of [[2.5,38.4,19.7,6.6],[26,38.4,17.8,6.6]]){artQuad(x,y,w,h,.071,'#ad9265');artQuad(x+.13,y+.13,w-.26,h-.26,.072,x<10?'#72524a':'#52654c');}
- // Window panels and timber trim on the north wall.
- for(const X of [10,16,22,36,42]){box3(X,36.05,2.4,.12,1.45,ART.oak,null,.93);face([[X+.15,36.19,1.08],[X+2.25,36.19,1.08],[X+2.25,36.19,2.21],[X+.15,36.19,2.21]],'#9bafaa');box3(X+1.14,36.20,.10,.06,1.15,ART.oak,null,1.07);box3(X+.15,36.20,2.10,.06,.10,ART.oak,null,1.63);}
+
 }
 
 function drawDescendingStairs(o){const {x,y,w,h,id}=o,N=12,landing=.80,run=h-landing,step=run/N,depth=2.15;const trim=['#c39a62','#9d7045','#775033'];
@@ -79,3 +78,21 @@ const entryY=y+h+.02;for(const X of [x-.65,x+w+.10])box3(X,entryY,.35,.28,2.75,A
 function insideDownWell(x,y){return x>=46.2&&x<48.8&&y>=37&&y<41.2;}
 
 function drawSofa(o){const {x,y,w,h,id}=o,cloth=['#a08365','#795b45','#503b2d'];for(const X of [x+.14,x+w-.28])for(const Y of [y+.14,y+h-.28])box3(X,Y,.14,.14,.23,ART.oak,id);box3(x,y,w,h,.22,ART.oak,id,.20);for(let i=0;i<2;i++)box3(x+.28,y+.16+i*(h-.32)/2,w-.42,(h-.32)/2-.025,.18,cloth,id,.42);box3(x,y,.20,h,.70,ART.oak,id,.60);box3(x+.18,y+.12,.20,h-.24,.52,cloth,id,.65);for(const Y of [y,y+h-.17])box3(x,Y,w,.17,.24,ART.oak,id,.60);}
+function isUpperExterior(x,y,w,d){return y>=35.5&&(w>=51||d>=14);}
+function upperWall(x,y,w,d,side){const start=worldFaces.length,H=4.45,along=w>d,L=along?w:d;box3(x,y,w,d,H,['#d5c2a3','#c6b394','#ab987e']);box3(x-.015,y-.015,w+.03,d+.03,.16,ART.oak);box3(x-.025,y-.025,w+.05,d+.05,.14,ART.oak,null,1.04);box3(x-.035,y-.035,w+.07,d+.07,.22,ART.oak,null,H-.22);
+const count=Math.ceil(L/3.25),span=L/count;for(let i=0;i<count;i++){const k=i*span,X=along?x+k:x,Y=along?y:y+k;box3(X-.025,Y-.025,along?.17:w+.05,along?d+.05:.17,H,ART.oak);if(along){const yy=side==='north'?y+d+.012:y-.012;face([[X+.17,yy,.17],[X+span-.03,yy,.17],[X+span-.03,yy,1.04],[X+.17,yy,1.04]],'#79583d');}else{const xx=side==='west'?x+w+.012:x-.012;face([[xx,Y+.17,.17],[xx,Y+span-.03,.17],[xx,Y+span-.03,1.04],[xx,Y+.17,1.04]],'#79583d');}}
+worldFaces.slice(start).forEach(f=>f.wall=side);}
+function drawUpperArchitecture(){
+for(const v of [[0,35.5,52,.35,'north'],[0,49.65,52,.35,'south'],[0,35.5,.35,14.5,'west'],[52,35.5,.35,14.5,'east']])upperWall(...v);
+// Inset decorative window glazing, fixed to the actual north wall.
+for(const X of [10,16,22,36,42]){const start=worldFaces.length,Y=35.87;box3(X,Y,2.35,.12,1.68,ART.oak,null,1.52);face([[X+.14,Y+.132,1.66],[X+2.21,Y+.132,1.66],[X+2.21,Y+.132,3.06],[X+.14,Y+.132,3.06]],'#9aafab');box3(X+1.12,Y+.14,.11,.09,1.40,ART.oak,null,1.66);box3(X+.14,Y+.14,2.07,.09,.11,ART.oak,null,2.30);box3(X-.08,Y+.05,2.51,.32,.12,ART.oak,null,1.42);worldFaces.slice(start).forEach(f=>f.wall='north');}
+// Attached wall sconces and suspended lanterns. Every fixture has a physical support.
+for(const X of [5,13,21,29,37,44]){const start=worldFaces.length;box3(X-.12,35.86,.24,.16,.38,ART.iron,null,2.65);box3(X-.055,36.0,.11,.48,.11,ART.iron,null,2.87);artLantern(X,36.45,2.40);addArtLight(X,37.1,2.3,'#ffd095',1.5);worldFaces.slice(start).forEach(f=>f.wall='north');}
+for(const X of [8,19,30,41]){const Y=43.5;box3(X-.045,Y-.045,.09,.09,.79,ART.iron,null,3.36);artCylinder(X,Y,3.24,.46,.10,'#735638',null,12);for(let j=0;j<6;j++){const a=j*Math.PI/3,lx=X+.32*Math.cos(a),ly=Y+.32*Math.sin(a);artCylinder(lx,ly,2.96,.10,.23,'#e6b875',null,6);artCylinder(lx,ly,3.19,.13,.06,'#735638',null,6);}addArtLight(X,Y,3.1,'#ffd095',1.7);}
+// Roof and ceiling only rendered for interior perspective views on this level.
+// Tag all roof geometry for automatic cutaway; ceiling beams also disappear in overhead.
+const start=worldFaces.length;box3(-.08,35.42,52.48,14.66,.15,['#8e6542','#765333','#5d412c'],null,4.45);for(let X=1;X<52;X+=3.5)box3(X,35.85,.20,13.80,.25,ART.oak,null,4.16);box3(.35,42.55,51.65,.28,.28,ART.oak,null,4.12);
+const x0=-.40,x1=52.65,y0=35.10,y1=50.4,mid=(y0+y1)/2,eave=4.62,ridge=6.4;
+for(const [ya,yb,za,zb] of [[y0,mid,eave,ridge],[mid,y1,ridge,eave]]){stairPrism(x0,x1,ya,yb,za,zb,.14,null,['#714d3b','#50382c','#51382d']);for(let X=x0;X<x1;X+=.82){const xx=Math.min(x1,X+.77);stairPrism(X,xx,ya,yb,za+.02,zb+.02,.06,null,[artTint('#865a44',.86+artNoise(X,ya)*.22),'#5c4032','#644633']);}}
+for(const X of [x0,x1])face([[X,y0,eave],[X,y1,eave],[X,mid,ridge]],'#9d7955');box3(x0,mid-.10,x1-x0,.20,.16,ART.oak,null,ridge-.01);worldFaces.slice(start).forEach(f=>f.upperRoof=true);
+}
