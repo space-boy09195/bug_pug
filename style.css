@@ -413,3 +413,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 .first-person #pub-canvas{cursor:crosshair} .first-person::after{content:'+';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e9d8ad;font:19px monospace;pointer-events:none;z-index:4}#pov-mode{min-width:82px}
 
 #camera-controls .first-only{display:none} .first-person #camera-controls .first-only{display:inline-flex}.first-person #keyboard-prompt{bottom:12px}.first-person .room-banner small{font-size:11px}
+
+/* Copper-and-parchment retro interface pass */
+#pub-room{background:#201c17}#game-hud,#sidebar{background:#302b23;color:#e8dbc1}#camera-controls button,#tavern-tools button{background:#483b2b;border:1px solid #8e7551;color:#e7d4af;border-radius:3px}#camera-controls button:hover,#tavern-tools button:hover{background:#625038}#pub-room .floating-window{border:2px solid #97764e;border-radius:4px;background:#353025;box-shadow:0 6px 20px #17130e99}#pub-room .floating-window .activity-header{background:#51412e;border-bottom:1px solid #987c56}#pub-room .floating-window .activity-content{color:#e8d9bd}#keyboard-prompt{background:#30271eea;border-color:#ae8b58}.room-banner{color:#f0d4a3}.player-name{font-size:11px;text-shadow:1px 1px #1b1712,-1px -1px #1b1712}#chat-log{color:#e5d7bd}#sidebar-header{color:#e2c38c}
