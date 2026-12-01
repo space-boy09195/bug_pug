@@ -32,6 +32,7 @@ async function initPub() {
   try{const saved=localStorage.getItem('bugpub.guestId');if(saved&&/^bug_[a-z0-9-]{8,80}$/i.test(saved))myId=saved;else localStorage.setItem('bugpub.guestId',myId);}catch{}
   myX = (25+Math.random()*2)/WX;
   myY = (16+Math.random()*2)/WY;
+  const restored=restoreUpdatePosition();if(restored){myX=restored.x;myY=restored.y;window.addEventListener('bugpub-camera-ready',()=>restoreCameraState(restored),{once:true});}
 
   // Input starts after registration to avoid moving before identity is resolved.
   initCanvas();
