@@ -6,34 +6,17 @@
   <title>🍺 Bug Pub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css?v=2026-12-01-seating-emotes-09"/>
+  <link rel="stylesheet" href="style.css?v=2026-12-01-character-entry-10"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-<div id="modal-overlay">
-  <div id="modal">
-    <h2>🍺 WELCOME TO<br>BUG PUB</h2>
-    <div id="step-1">
-      <p>A cozy corner of the internet for developers. Pull up a stool. 🪑</p>
-      <div><label for="nickname-input">What do the regulars call you?</label>
-      <input type="text" id="nickname-input" maxlength="18" placeholder="your nickname…" autocomplete="off"/></div>
-      <button class="primary-btn" onclick="goToStep2()">Find My Bug →</button>
-    </div>
-    <div id="step-2" style="display:none">
-      <p id="quiz-question"></p>
-      <div id="quiz-options"></div>
-      <button id="quiz-submit-btn" class="quiz-opt" style="width:100%;border-color:var(--arcane);display:none" onclick="revealBug()">See My Bug 🔍</button>
-    </div>
-    <div id="step-3" style="display:none">
-      <p>Your pub persona is…</p>
-      <div class="bug-reveal" id="bug-reveal-emoji"></div>
-      <p id="bug-reveal-name" class="bug-name-reveal"></p>
-      <p class="hint-text">WASD / arrows to move. Click to walk.<br>Click objects to interact! ✨</p>
-      <button class="primary-btn" onclick="enterPub()">Enter the Pub 🍺</button>
-    </div>
-  </div>
-</div>
+<div id="modal-overlay" class="entry-overlay">
+<main id="entry-screen" aria-label="Bug Pub welcome">
+<section class="entry-world"><div class="entry-brand"><span class="entry-kicker">THE DEVELOPER TAVERN</span><h1>Bug Pub</h1><p>A little world for curious minds.</p></div><div class="entry-illustration" aria-hidden="true"><svg viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="440" fill="#292e27"/><path d="M0 280L320 125 640 280 320 440Z" fill="#806447"/><path d="M0 280V70L320 0V125Z" fill="#555344"/><path d="M320 0L640 70V280L320 125Z" fill="#3d4439"/><g fill="#382b22"><path d="M0 70L320 0 640 70V86L320 16 0 86Z"/><path d="M70 55L90 51V236L70 247Z"/><path d="M300 5H320V125L300 135Z"/><path d="M550 53L570 57V247L550 237Z"/></g><path d="M80 220L230 150 290 181 140 252Z" fill="#b48a57"/><path d="M80 220L140 252V297L80 265Z" fill="#745134"/><path d="M140 252L290 181V226L140 297Z" fill="#5b3a28"/><path d="M390 245L480 202 555 239 466 282Z" fill="#b58d5d"/><path d="M390 245L466 282V294L390 257Z" fill="#795334"/><path d="M466 282L555 239V251L466 294Z" fill="#60432e"/><path d="M400 257V300L412 305V263M535 252V291L547 285V246M465 291V334L477 328V285" fill="#68482e"/><path d="M184 322L320 256 466 327 330 394Z" fill="#6e3b32" stroke="#c49a60" stroke-width="5"/><path d="M268 326L324 300 382 328 326 355Z" fill="#b18a53"/><path d="M340 80L390 93V181L340 157Z" fill="#aa9c79"/><path d="M351 106L379 113V157L351 144Z" fill="#342b25"/><path d="M356 143L366 120 375 146 367 151Z" fill="#e6a853"/><g fill="#e5b66b"><path d="M141 90L154 87V111L141 115Z"/><path d="M495 88L508 91V115L495 111Z"/></g><g stroke="#be9b63" stroke-width="1" opacity=".4"><path d="M0 302L320 146 640 302M0 344L320 188 640 344M0 386L320 230 640 386"/></g></svg></div><div class="entry-world-caption">EXPLORE · RELAX · CONNECT</div></section>
+<section class="entry-form"><div class="entry-step" id="entry-welcome"><span class="entry-kicker">WELCOME, TRAVELER</span><h2>Enter the tavern</h2><p>Choose a name and find your bug companion. No password required.</p><div id="saved-profile" hidden><div id="saved-avatar"></div><div><strong id="saved-name"></strong><small id="saved-species"></small></div></div><form id="entry-name-form"><label for="nickname-input">Your nickname</label><input type="text" id="nickname-input" maxlength="18" placeholder="Enter your nickname" autocomplete="nickname" required/><button class="entry-primary" type="submit">Choose character <span>→</span></button></form><button id="continue-profile" class="entry-primary" hidden onclick="continueProfile()">Continue adventure <span>→</span></button><button id="edit-profile" class="entry-secondary" hidden onclick="openCharacterCreator()">Edit character</button><p class="entry-note">Your guest profile is saved on this browser. Multiplayer uses your existing guest identity.</p></div>
+<div class="entry-step" id="entry-create" hidden><button class="entry-back" onclick="showEntryWelcome()">← Back</button><span class="entry-kicker">CHARACTER CREATION</span><h2>Choose your bug</h2><p>Pick any species. All characters have the same gameplay abilities.</p><div class="entry-preview"><canvas id="entry-preview-canvas" width="360" height="210" aria-label="Rotating low-poly character preview"></canvas><div class="entry-preview-caption"><strong id="entry-species-name"></strong><small id="entry-species-desc"></small></div><button type="button" class="entry-rotate" onclick="rotateEntryPreview()" aria-label="Rotate character">↻</button></div><div id="entry-species-grid" class="entry-species-grid" role="group" aria-label="Character species"></div><div class="entry-actions"><button class="entry-secondary" onclick="randomizeCharacter()">Randomize</button><button class="entry-primary" onclick="enterPub()">Enter Bug Pub <span>→</span></button></div></div><p id="entry-status" role="status"></p><div class="entry-footer"><span>GUEST ACCESS</span><span id="entry-build"></span></div></section>
+</main></div>
 
 <header id="header">
   <h1>🍺 BUG PUB</h1>
@@ -101,88 +84,24 @@
   </aside>
 </div>
 
-<script src="sprites.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="players.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="tavern.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="chat.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="materials.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="lighting.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="environment.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="furniture.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="animations.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="camera.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="activity-camera.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="game.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="interactions.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="windows.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="bug-models.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="emotes.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="keyboard.js?v=2026-12-01-seating-emotes-09"></script>
-<script src="updates.js?v=2026-12-01-seating-emotes-09"></script>
-<script>
-  const QUIZ = {
-    question: 'What best describes your coding style?',
-    options: [
-      {label:'🔥 Ship fast, fix later',   w:{'🦋':3,'🐝':2,'🪲':1,'🐜':1,'🐛':0,'🪳':0}},
-      {label:'🧪 Test everything first',  w:{'🐜':3,'🪲':2,'🐛':1,'🦋':0,'🐝':1,'🪳':0}},
-      {label:'☕ Coffee → code → repeat', w:{'🐝':3,'🦋':1,'🪳':2,'🐛':1,'🪲':0,'🐜':0}},
-      {label:'🌙 Midnight debugging only',w:{'🪳':3,'🐛':2,'🪲':1,'🦋':0,'🐝':0,'🐜':1}},
-      {label:'🪲 Refactor until it shines',w:{'🪲':3}},
-      {label:'🐛 Explore every edge case',w:{'🐛':3}},
-    ]
-  };
-  const BUG_NAMES = {
-    '🦋':'The Butterfly Dev','🐝':'The Busy Bee',
-    '🪲':'The Beetle Coder','🐜':'The Ant Architect',
-    '🐛':'The Night Crawler','🪳':'The Cockroach (unkillable)'
-  };
-  let quizAnswer = null, entered=false;
-  const PROFILE_KEY='bugpub.profile.v1';
-
-  window.addEventListener('DOMContentLoaded', () => {
-    try {document.getElementById('nickname-input').value=localStorage.getItem('bugpub.nickname')||''} catch {}
-    const toggle=document.getElementById('chat-toggle');toggle.addEventListener('click',()=>{const hidden=document.getElementById('app').classList.toggle('chat-collapsed');toggle.textContent=hidden?'Show chat':'Hide chat';toggle.setAttribute('aria-expanded',String(!hidden));requestAnimationFrame(()=>{if(canvas)resizeCanvas();});});
-    const c = document.getElementById('quiz-options');
-    QUIZ.options.forEach((o, i) => {
-      const b = document.createElement('button');
-      b.className = 'quiz-opt'; b.textContent = o.label;
-      b.onclick = () => {
-        document.querySelectorAll('.quiz-opt').forEach(x => x.classList.remove('selected'));
-        b.classList.add('selected'); quizAnswer = i;
-        document.getElementById('quiz-submit-btn').style.display = 'block';
-      };
-      c.appendChild(b);
-    });
-    document.getElementById('quiz-question').textContent = QUIZ.question;
-    document.getElementById('nickname-input').addEventListener('keydown', e => { if (e.key==='Enter') goToStep2(); });
-    try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(p&&typeof p.nickname==='string'&&p.nickname.trim()&&Object.hasOwn(BUG_NAMES,p.emoji)){myNickname=p.nickname.trim().slice(0,18);myEmoji=p.emoji;enterPub();}}catch(e){console.warn('Profile restore unavailable',e);}
-  });
-
-  function goToStep2() {
-    const r = document.getElementById('nickname-input').value.trim();
-    if (!r) { document.getElementById('nickname-input').focus(); return; }
-    myNickname = r.substring(0, 18);
-    try {localStorage.setItem('bugpub.nickname',myNickname)} catch {}
-    document.getElementById('step-1').style.display = 'none';
-    document.getElementById('step-2').style.display = '';
-  }
-  function revealBug() {
-    if (quizAnswer === null) return;
-    const w = QUIZ.options[quizAnswer].w;
-    myEmoji = Object.entries(w).sort((a,b) => b[1]-a[1])[0][0];
-    document.getElementById('bug-reveal-emoji').replaceChildren(makeBugSprite(myEmoji));
-    document.getElementById('bug-reveal-name').textContent  = BUG_NAMES[myEmoji] || myEmoji;
-    document.getElementById('step-2').style.display = 'none';
-    document.getElementById('step-3').style.display = '';
-  }
-  function changeCharacter(){if(!confirm('Choose a new appearance? Your private messages and journal will stay.'))return;try{localStorage.removeItem(PROFILE_KEY);}catch{}location.reload();}
-  function enterPub() {
-    if(entered||!myNickname||!Object.hasOwn(BUG_NAMES,myEmoji))return;entered=true;
-    try{localStorage.setItem(PROFILE_KEY,JSON.stringify({nickname:myNickname,emoji:myEmoji}));}catch{}
-    document.getElementById('modal-overlay').style.display = 'none';
-    initTavern();
-    initPub();
-  }
-</script>
+<script src="sprites.js?v=2026-12-01-character-entry-10"></script>
+<script src="players.js?v=2026-12-01-character-entry-10"></script>
+<script src="tavern.js?v=2026-12-01-character-entry-10"></script>
+<script src="chat.js?v=2026-12-01-character-entry-10"></script>
+<script src="materials.js?v=2026-12-01-character-entry-10"></script>
+<script src="lighting.js?v=2026-12-01-character-entry-10"></script>
+<script src="environment.js?v=2026-12-01-character-entry-10"></script>
+<script src="furniture.js?v=2026-12-01-character-entry-10"></script>
+<script src="animations.js?v=2026-12-01-character-entry-10"></script>
+<script src="camera.js?v=2026-12-01-character-entry-10"></script>
+<script src="activity-camera.js?v=2026-12-01-character-entry-10"></script>
+<script src="game.js?v=2026-12-01-character-entry-10"></script>
+<script src="interactions.js?v=2026-12-01-character-entry-10"></script>
+<script src="windows.js?v=2026-12-01-character-entry-10"></script>
+<script src="bug-models.js?v=2026-12-01-character-entry-10"></script>
+<script src="emotes.js?v=2026-12-01-character-entry-10"></script>
+<script src="keyboard.js?v=2026-12-01-character-entry-10"></script>
+<script src="updates.js?v=2026-12-01-character-entry-10"></script>
+<script src="onboarding.js?v=2026-12-01-character-entry-10"></script>
 </body>
 </html>

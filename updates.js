@@ -1,9 +1,9 @@
 /* Detect deployed builds; defer reload until a safe, idle moment. */
-const BUILD_VERSION='2026-12-01-seating-emotes-09';
+const BUILD_VERSION='2026-12-01-character-entry-10';
 let pendingBuild=null,checkingBuild=false,lastInputAt=Date.now(),reloadStarted=false;
 const UPDATE_STATE='bugpub.update-state.v1';
 function noteInput(){lastInputAt=Date.now();}
-function safeUpdate(){if(document.hidden||Date.now()-lastInputAt<8000)return false;if(typeof entered==='undefined'||!entered)return false;if(!players[myId]||activeActivity||walkTarget||seatedAt||activeWindow()||!document.getElementById('keyboard-help').hidden)return false;if(typeof sending!=='undefined'&&sending)return false;return !['chat-input','board-input'].some(id=>document.getElementById(id)?.value.trim());}
+function safeUpdate(){if(document.hidden||Date.now()-lastInputAt<8000)return false;if(typeof entered==='undefined')return false;if(!entered)return !document.getElementById('entry-welcome')?.hidden&&!document.getElementById('nickname-input')?.matches(':focus');if(!players[myId]||activeActivity||walkTarget||seatedAt||activeWindow()||!document.getElementById('keyboard-help').hidden)return false;if(typeof sending!=='undefined'&&sending)return false;return !['chat-input','board-input'].some(id=>document.getElementById(id)?.value.trim());}
 function updateBanner(){const el=document.getElementById('update-notice');if(el)el.hidden=!pendingBuild;}
 async function applyBuild(){if(reloadStarted||!pendingBuild)return;reloadStarted=true;try{sessionStorage.setItem(UPDATE_STATE,JSON.stringify({x:myX,y:myY,pov,angle:camera.angle,zoom:viewGoal.zoom,tilt:viewGoal.tilt,pitch:lookPitch,at:Date.now()}));}catch{}const url=new URL(location.href);url.searchParams.set('build',pendingBuild);location.replace(url.href);}
 async function checkBuild(){if(checkingBuild||reloadStarted||document.hidden)return;checkingBuild=true;try{const response=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)return;const data=await response.json();if(typeof data.version!=='string'||!/^[-a-zA-Z0-9_.]{1,80}$/.test(data.version)||data.version===BUILD_VERSION)return;const url=new URL(location.href);if(url.searchParams.get('build')===data.version){return;}pendingBuild=data.version;updateBanner();if(safeUpdate())applyBuild();}catch{}finally{checkingBuild=false;}}
