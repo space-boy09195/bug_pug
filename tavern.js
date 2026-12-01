@@ -2,7 +2,7 @@
 let walkTarget=null,route=[],pendingActivity=null,activeActivity=null,seatedAt=null,pendingSeat=null,pendingFloorSit=false;
 function standUp(){if(!seatedAt)return;seatedAt=null;const p=players[myId];if(p){p.standFrom=playerAnchor(p);p.standAt=performance.now();p.seat=null;p.freeSit=null;}setActivityPose('idle');playGesture(myId,'stand');if(p)placePlayer(p);}
 function sitAt(o){const p0=players[myId];const slot=seatSlots(o).find(s=>s.id===pendingSeat&&!Object.values(players).some(p=>p.id!==myId&&p.seat===s.id));pendingSeat=null;if(!slot)return false;seatedAt=o.id;if(p0)p0.seat=slot.id;const p=players[myId];if(p){const table=tabletopPoint(slot),dx=table[0]-slot.x,dy=table[1]-slot.y;p.targetHeading=Math.atan2(dx,dy);p.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}setActivityPose(o.id==='table2'?'playing':'sitting');return true;}
-function solidRects(){return OBJECTS.map(o=>{const extra=o.id.startsWith('table')?.65:0;return [o.x-(o.id==='cauldron'?.35:0),o.y-extra,o.w+(o.id==='cauldron'?.35:0),o.h+2*extra+(o.id==='bar'?.6:0)];});}
+function solidRects(){return ROOM_WALLS.concat(OBJECTS.map(o=>{const extra=o.id.startsWith('table')?.65:0;return [o.x-(o.id==='cauldron'?.35:0),o.y-extra,o.w+(o.id==='cauldron'?.35:0),o.h+2*extra+(o.id==='bar'?.6:0)];}));}
 const BODY_RADIUS=.28;
 function blocked(x,y){const tx=x*WX,ty=y*WY;if(tx<.5||tx>COLS-.5||ty<1||ty>ROWS-.5)return true;return solidRects().some(([a,b,w,h])=>tx+BODY_RADIUS>a&&tx-BODY_RADIUS<a+w&&ty+BODY_RADIUS>b&&ty-BODY_RADIUS<b+h);}
 function navNotice(s){document.getElementById('navigation-status').textContent=s;}

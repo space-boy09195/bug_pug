@@ -191,7 +191,7 @@ function setupInput() {
     const locked=!document.getElementById('keyboard-help').hidden||!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
     let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
-    if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=dy/camera.tilt;dx=u*c+v*s;dy=-u*s+v*c;}
+    if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=pov==='overhead'?dy/camera.tilt:dy;dx=u*c+v*s;dy=-u*s+v*c;}
     if(!locked&&(dx||dy)){if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/WX,y=myY+dy/length*.085*dt/WY;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy)moveSelf();}
     else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);
