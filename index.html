@@ -38,13 +38,13 @@
 <header id="header">
   <h1>🍺 BUG PUB</h1>
   <span class="tagline">THE DEVELOPER TAVERN <small>Take a break. Find your people.</small></span><span id="connection-status" role="status">Connecting…</span>
-  <span id="online-count">🟢 1 online</span>
+  <span id="online-count">🟢 1 online</span><button id="chat-toggle" type="button" aria-controls="sidebar" aria-expanded="true">Hide chat</button>
 </header>
 
 <div id="app">
-  <div id="pub-room" tabindex="0">
+  <main id="game-column"><div id="pub-room" tabindex="0">
     <canvas id="pub-canvas"></canvas>
-    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Walk to a station to interact</small></div><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button data-place="cauldron">✦ Brew</button><button id="journal-toggle">✦ Journal</button></nav><div id="move-hint"><span id="navigation-status" role="status">Ready • choose an activity</span><small>WASD / arrows • Click open floor to walk • Esc to cancel</small></div>
+    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Walk to a station to interact</small></div>
 
     <!-- BAR POPUP -->
     <section id="journal" hidden><header>✦ Tavern journal <button id="journal-close" aria-label="Close journal">×</button></header><p>Discover the nine landmarks of the tavern.</p><div class="journal-progress"><span id="journal-count"></span><progress id="journal-progress" max="9" value="0"></progress></div><div id="journal-items"></div></section><div id="popup-bar" class="popup" style="display:none">
@@ -88,7 +88,7 @@
     </div>
 
 
-  </div>
+  </div><footer id="game-hud"><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button data-place="cauldron">✦ Brew</button><button id="journal-toggle">✦ Journal</button></nav><div id="move-hint"><span id="navigation-status" role="status">Ready • choose an activity</span><small>WASD / arrows • Click open floor to walk • Esc to cancel</small></div></footer></main>
 
   <aside id="sidebar"><section id="player-card"><div id="profile-sprite"></div><div><strong id="profile-name">Traveler</strong><small id="profile-role">Find your bug persona</small></div></section><div class="roster-title">ONLINE • Select a player to whisper</div><div id="presence-list" aria-label="Online players"></div>
     <div id="sidebar-header">TAVERN CHAT <small id="chat-status">Connecting to chat…</small></div><div id="chat-tabs" role="group" aria-label="Chat channel"><button data-chat="global">Global</button><button data-chat="private" class="active">Private</button></div><div id="dm-picker"><label for="dm-recipient">Conversation</label><select id="dm-recipient"><option value="">Choose a player</option></select></div><div id="chat-scope">Only you and your recipient can read private messages.</div>
@@ -127,6 +127,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     try {document.getElementById('nickname-input').value=localStorage.getItem('bugpub.nickname')||''} catch {}
+    const toggle=document.getElementById('chat-toggle');toggle.addEventListener('click',()=>{const hidden=document.getElementById('app').classList.toggle('chat-collapsed');toggle.textContent=hidden?'Show chat':'Hide chat';toggle.setAttribute('aria-expanded',String(!hidden));requestAnimationFrame(()=>{if(canvas)resizeCanvas();});});
     const c = document.getElementById('quiz-options');
     QUIZ.options.forEach((o, i) => {
       const b = document.createElement('button');

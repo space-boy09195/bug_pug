@@ -29,8 +29,8 @@ let   lastSyncTime = 0;
 ---------------------------------------------------------------- */
 async function initPub() {
   myId = 'bug_' + (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
-  myX = 40 + Math.random()*8;
-  myY = 78 + Math.random()*5;
+  myX = 43 + Math.random()*10;
+  myY = 82 + Math.random()*4;
 
   // Input starts after registration to avoid moving before identity is resolved.
   initCanvas();
@@ -124,6 +124,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
     e = { id, nick, emoji, x, y, el, em, isSelf };
     players[id] = e;
   }
+  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
   e.x = x; e.y = y;
   e.el.style.left = x + '%';
   e.el.style.top  = y + '%';
@@ -137,9 +138,7 @@ function removePlayer(id) {
 
 function hop(id) {
   const e = players[id]; if (!e) return;
-  e.em.classList.remove('moving');
-  void e.em.offsetWidth;
-  e.em.classList.add('moving');
+  e.lastMotion=performance.now();
 }
 
 /* Play a gesture animation on a player's emoji */
@@ -182,6 +181,7 @@ function setupInput() {
   window.addEventListener('keyup', e => { keysDown[e.key] = false; });
 
   window.addEventListener('blur',()=>Object.keys(keysDown).forEach(k=>keysDown[k]=false));
+  requestAnimationFrame(animatePlayers);
   let previous = performance.now();
   // movement loop
   (function loop(now = performance.now()) {
@@ -197,9 +197,9 @@ function setupInput() {
 
 let positionTail;
 function moveSelf() {
-  myX = clamp(myX, 2, 98); myY = clamp(myY, 5, 98);
+  myX = clamp(myX, 0, 100); myY = clamp(myY, 0, 100);
   addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
-  const nowHop=performance.now(); if(!players[myId].lastHop || nowHop-players[myId].lastHop>260){hop(myId);players[myId].lastHop=nowHop;}
+
   const now = Date.now();
   clearTimeout(positionTail); if(supabaseClient) positionTail=setTimeout(()=>{if(supabaseClient) supabaseClient.from('players').update({x:myX,y:myY,updated_at:new Date().toISOString()}).eq('id',myId).then(({error})=>{if(error)connectionStatus('Sync error')});},180);
   if (supabaseClient && now - lastSyncTime > SYNC_MS) {

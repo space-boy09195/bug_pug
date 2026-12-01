@@ -323,3 +323,26 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 .journal-progress{display:flex;flex-direction:column;gap:4px;color:#eac58a}.journal-progress progress{width:100%;accent-color:#c89b65}
 #move-hint{display:flex;flex-direction:column;gap:2px;bottom:8px;left:10px;pointer-events:none;color:#e5cfad;font-size:16px}#move-hint small{font-size:12px;color:#bcb0be}#tavern-tools{bottom:53px}
 @media(max-width:640px){.activity-header{padding:10px 12px}.popup .activity-header h3{font-size:25px}.popup .activity-header p{font-size:14px}.activity-content{padding:10px 12px;gap:8px}.menu-item{padding:7px;font-size:16px}.menu-item small{font-size:13px}.menu-icon{font-size:22px}#tavern-tools{bottom:39px}#move-hint{font-size:12px}#move-hint small{font-size:10px}.popup{max-height:calc(100% - 12px);width:calc(100% - 12px)}}
+
+/* Spacious world and directional character rendering */
+#app{padding:10px 16px 14px;gap:16px;align-items:stretch}
+#game-column{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:9px}
+#pub-room{flex:1;min-height:0;background:#211d25}
+#game-hud{display:flex;flex-direction:column;gap:5px;flex-shrink:0;background:#211d29;border:1px solid #55463c;border-radius:9px;padding:8px 12px}
+#tavern-tools{position:static;justify-content:flex-start;gap:7px;pointer-events:auto;z-index:auto}
+#tavern-tools button{flex:1;min-width:70px;padding:9px 8px;background:#302833;border-color:#665344}
+#move-hint{position:static;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.room-banner{top:8px;left:8px;padding:5px 9px;font-size:15px;background:#1a1620e6}
+.room-banner small{font-size:12px}
+#sidebar{width:clamp(260px,23vw,340px);min-height:0}
+#chat-toggle{background:#28222e;color:#e8d3b4;border:1px solid #6c5947;border-radius:6px;padding:6px 10px;font:16px var(--retro-font);cursor:pointer}
+#app.chat-collapsed #sidebar{display:none}
+.player{transform:translate(-50%,-100%);gap:2px}
+.player-emoji .bug-sprite{width:clamp(32px,3.2vw,52px);height:clamp(32px,3.2vw,52px);filter:drop-shadow(0 1px 0 #0a0a10)}
+.player-emoji::before{content:'';position:absolute;left:18%;right:18%;height:7px;bottom:1px;border-radius:50%;background:#100c17a0;z-index:-1}
+.player.walking .player-emoji::before{transform:scaleX(.88)}
+.player-name{background:#201a24e6;border:1px solid #73624c;padding:2px 6px;border-radius:5px;font-size:14px}
+.player-emoji.moving{animation:none}
+.player:not(:has(.is-self)){transition:left .145s linear,top .145s linear}
+@media(max-width:900px){#app{gap:8px;padding:7px}#sidebar{width:270px}#tavern-tools button{min-width:55px;font-size:15px;padding:5px}}
+@media(max-width:640px){#app{padding:5px;gap:5px}#game-column{gap:4px}#game-hud{padding:4px;gap:3px}#tavern-tools{gap:3px}#tavern-tools button{min-width:40px;font-size:12px;padding:3px}#move-hint{font-size:11px}#move-hint small{font-size:10px}#sidebar{width:100%;height:39dvh;min-height:180px}#chat-toggle{font-size:12px;padding:4px}#header{gap:4px}.room-banner small{display:none}.player-emoji .bug-sprite{width:30px;height:30px}}

@@ -19,7 +19,7 @@ const C = {
 };
 
 /* Objects players can click */
-const OBJECTS = [
+const OLD_OBJECTS = [
   { id:'bar',      x:6,  y:1,  w:14, h:3,  label:'🍺 THE BAR',        emoji:'🍺', popup:'popup-bar'      },
   { id:'fire',     x:13, y:1,  w:5,  h:3,  label:'🔥 THE HEARTH',      emoji:'🔥', popup:null             },
   { id:'shelf',    x:1,  y:5,  w:3,  h:7,  label:'📚 ARCANE SHELF',    emoji:'📚', popup:'popup-shelf'    },
@@ -31,6 +31,10 @@ const OBJECTS = [
   { id:'music',    x:1,  y:13, w:3,  h:4,  label:'🎵 MUSIC BOX',       emoji:'🎵', popup:'popup-music'    },
 ];
 
+const ROOM_LAYOUT={bar:[7,1.2,11,2.3],fire:[21,1.2,4,2.5],shelf:[1,5,2.5,5],barrel:[27,1.5,2.5,2.5],board:[28,5,3,4],table1:[6,8,5,3.5],table2:[20,8,5,3.5],cauldron:[28,13,3,3.5],music:[1,13,2.5,3]};
+const OBJECTS=OLD_OBJECTS.map(o=>{const [x,y,w,h]=ROOM_LAYOUT[o.id];return {...o,x,y,w,h};});
+function drawAt(id,fn){const old=OLD_OBJECTS.find(o=>o.id===id),o=OBJECTS.find(o=>o.id===id);ctx.save();ctx.translate(o.x*TW,o.y*TH);ctx.scale(o.w/old.w,o.h/old.h);ctx.translate(-old.x*TW,-old.y*TH);fn();ctx.restore();}
+
 /* ── exported so interactions.js can trigger extra bubbles ── */
 let cauldronBubbling = false;
 
@@ -38,6 +42,7 @@ function initCanvas() {
   canvas = document.getElementById('pub-canvas');
   ctx    = canvas.getContext('2d');
   window.addEventListener('resize', resizeCanvas);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCanvas).observe(document.getElementById('pub-room'));
   resizeCanvas();
 
   canvas.addEventListener('mousemove', e => {
@@ -68,6 +73,8 @@ function getTile(e) {
 }
 
 function onCanvasClick(e) {
+  if(!players[myId])return;
+  document.getElementById('journal').hidden=true;
   const { tc, tr } = getTile(e);
   const obj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h);
 
@@ -104,20 +111,19 @@ function drawRoom() {
   for (let c = 0; c < COLS; c++) fill(c, 0, 1, 1, c%2===0 ? C.wallA : C.wallB);
   ctx.fillStyle = '#0a0816'; ctx.fillRect(0, TH-2, W, 3);
 
-  drawRug();
-  drawBar();
-  drawFireplace();
-  drawBookshelf();
-  drawBarrel();
-  drawNoticeBoard();
-  drawMusicBox();
-  drawTable(3, 9, 7, 5, '🍺');
-  drawTable(16, 9, 7, 5, '🎲');
-  drawTable(3, 15, 5, 4, '🕯️');
-  drawCauldron(27, 13);
-  drawCandle(11, 8);
-  drawCandle(22, 13);
-  drawCandle(7, 16);
+  // A central open gathering area, with compact stations along its edges.
+  ctx.save();ctx.translate(12*TW,5*TH);ctx.scale(.53,1.9);ctx.translate(-5.5*TW,-4.5*TH);drawRug();ctx.restore();
+  drawAt('bar',drawBar);
+  drawAt('fire',drawFireplace);
+  drawAt('shelf',drawBookshelf);
+  drawAt('barrel',drawBarrel);
+  drawAt('board',drawNoticeBoard);
+  drawAt('music',drawMusicBox);
+  drawAt('table1',()=>drawTable(3,9,7,5,'🍺'));
+  drawAt('table2',()=>drawTable(16,9,7,5,'🎲'));
+  drawAt('cauldron',()=>drawCauldron(27,13));
+  drawCandle(4.8,5);drawCandle(26,5);drawCandle(5,15);drawCandle(26,16);
+  drawRoomLabels();
   drawAmbientLight();
   if(walkTarget){const pts=[walkTarget,...route];ctx.save();ctx.strokeStyle='#eac58a99';ctx.lineWidth=2;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(myX*W/100,myY*H/100);pts.forEach(p=>ctx.lineTo(p.x*W/100,p.y*H/100));ctx.stroke();ctx.restore();}
 
@@ -134,6 +140,7 @@ function drawRoom() {
   }
 }
 
+function drawRoomLabels(){ctx.save();ctx.textAlign='center';ctx.font='bold '+Math.max(11,Math.min(16,TH*.4))+'px VT323,monospace';for(const o of OBJECTS){const label=o.label.replace(/^\S+\s/,'');const x=(o.x+o.w/2)*TW,y=(o.y-.18)*TH;const w=ctx.measureText(label).width+14;ctx.fillStyle='#211b25d9';ctx.fillRect(x-w/2,y-14,w,18);ctx.fillStyle='#ecd5ad';ctx.fillText(label,x,y);}ctx.restore();}
 function fill(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x*TW, y*TH, w*TW, h*TH); }
 function stroke(x, y, w, h, col, lw=1) { ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.strokeRect(x*TW+.5, y*TH+.5, w*TW-1, h*TH-1); }
 
@@ -289,7 +296,7 @@ function drawCauldron(cx, cy) {
 function drawAmbientLight() {
   const W=canvas.width,H=canvas.height;
   const ff=.07+Math.sin(animFrame*.18)*.015;
-  const g1=ctx.createRadialGradient(15.5*TW,3*TH,0,15.5*TW,3*TH,7*TW);
+  const g1=ctx.createRadialGradient(23*TW,2.5*TH,0,23*TW,2.5*TH,7*TW);
   g1.addColorStop(0,`rgba(201,124,42,${ff})`); g1.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g1; ctx.fillRect(0,0,W,H);
   const g2=ctx.createRadialGradient(29*TW,15*TH,0,29*TW,15*TH,4*TW);

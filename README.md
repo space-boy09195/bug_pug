@@ -35,3 +35,6 @@ Global chat uses Supabase Realtime Broadcast, no history is loaded or stored by 
 
 ## Activity update
 All six station interfaces are redesigned. Activity shortcuts route the player to a reachable adjacent floor tile; actions open only on arrival. Movement uses swept collision checks and equal tile-space speed for keyboard and pointer navigation. Trivia, personal dice best and journal are local features. Community leaderboard remains casual and requires the existing dice_scores table. Server-authoritative movement is not implemented.
+
+## World and animation refresh
+The common room now has smaller peripheral stations and a larger open center, dedicated external HUD and collapsible chat. Shared station transforms keep the renderer, hit targets and collision bounds aligned. Characters use original procedural directional four-frame walking sprites with animated legs and antennae. All gameplay remains client-side compatible with existing normalized Supabase coordinates; reload clients together after the layout update.

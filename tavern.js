@@ -1,8 +1,8 @@
 /* Collision-aware navigation. All coordinates use a 32 × 20 world grid. */
 let walkTarget=null,route=[],pendingActivity=null,activeActivity=null;
-const SOLIDS=[[6,1,14,3],[1,5,3,7],[23,2,3,3],[27,5,4,6],[3,9,7,5],[16,9,7,5],[27,13,4,5],[1,13,3,4],[3,15,5,4]];
-const BODY_RADIUS=.22;
-function blocked(x,y){const tx=x*32/100,ty=y*20/100;if(tx<.5||tx>31.5||ty<1||ty>19.5)return true;return SOLIDS.some(([a,b,w,h])=>tx+BODY_RADIUS>a&&tx-BODY_RADIUS<a+w&&ty+BODY_RADIUS>b&&ty-BODY_RADIUS<b+h);}
+function solidRects(){return OBJECTS.map(o=>{const extra=o.id==='table1'||o.id==='table2'?.65:0;return [o.x-(o.id==='cauldron'?.35:0),o.y-extra,o.w+(o.id==='cauldron'?.35:0),o.h+2*extra+(o.id==='bar'?.6:0)];});}
+const BODY_RADIUS=.28;
+function blocked(x,y){const tx=x*32/100,ty=y*20/100;if(tx<.5||tx>31.5||ty<1||ty>19.5)return true;return solidRects().some(([a,b,w,h])=>tx+BODY_RADIUS>a&&tx-BODY_RADIUS<a+w&&ty+BODY_RADIUS>b&&ty-BODY_RADIUS<b+h);}
 function navNotice(s){document.getElementById('navigation-status').textContent=s;}
 function cancelWalk(){route=[];walkTarget=null;pendingActivity=null;}
 function clearSegment(ax,ay,bx,by){const steps=Math.max(1,Math.ceil(Math.hypot((bx-ax)*.32,(by-ay)*.2)/.12));for(let i=1;i<=steps;i++){if(blocked(ax+(bx-ax)*i/steps,ay+(by-ay)*i/steps))return false;}return true;}
