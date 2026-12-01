@@ -193,7 +193,7 @@ function setupInput() {
     let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
     if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=pov==='overhead'?dy/camera.tilt:dy;if(pov==='third'&&(u||v>0)){const self=players[myId];if(self)self.chaseHoldUntil=now+260;}dx=u*c+v*s;dy=-u*s+v*c;}
-    if(!locked&&(dx||dy)){if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/WX,y=myY+dy/length*.085*dt/WY;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy){moveSelf();if(pov==='first'){const self=players[myId];if(self)self.targetHeading=camera.angle-Math.PI;}}}
+    if(!locked&&(dx||dy)){endActivityCamera();if(seatedAt){standUp();}cancelWalk();const length=Math.hypot(dx,dy),x=myX+dx/length*.085*dt/WX,y=myY+dy/length*.085*dt/WY;const ox=myX,oy=myY;if(clearSegment(myX,myY,x,myY))myX=x;if(clearSegment(myX,myY,myX,y))myY=y;if(myX!==ox||myY!==oy){moveSelf();if(pov==='first'){const self=players[myId];if(self)self.targetHeading=camera.angle-Math.PI;}}}
     else if(!locked&&walkTarget)advanceWalk(dt);
     requestAnimationFrame(loop);
   })();
