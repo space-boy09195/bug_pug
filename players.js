@@ -124,7 +124,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
     e = { id, nick, emoji, x, y, el, em, isSelf };
     players[id] = e;
   }
-  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){if(!e.isSelf&&e.pose&&!e.seat){e.pose='idle';e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
+  const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){e.targetHeading=Math.atan2(dx,dy);e.travel=(e.travel||0)+Math.hypot(dx,dy);if(!e.isSelf){e.prevDisplay=e.displayPos||[e.x,e.y];e.displayAt=performance.now();}if(!e.isSelf&&e.pose&&!e.seat){e.pose='idle';e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
   e.x = x; e.y = y;
   placePlayer(e);
 }

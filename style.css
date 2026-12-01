@@ -391,3 +391,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 
 /* Characters are drawn in the same depth-tested scene as furniture. Keep accessible name/chat overlays. */
 .depth-world .player-emoji .bug-sprite{visibility:hidden}.depth-world .player-emoji::before{display:none}.depth-world .player{transition:none!important}.depth-world .player-name{font-size:10px;opacity:.92}.depth-world .player-emoji{filter:none}.depth-world .chat-bubble{visibility:visible}.depth-world #pub-canvas{touch-action:none}#camera-controls button:hover{background:#65543a}#camera-controls button:focus-visible{outline:2px solid #e4c18a} .popup{max-height:calc(100% - 24px)}
+
+/* Compact movable RPG activity panels — no full-room overlay. */
+#pub-room .floating-window{position:absolute!important;left:12px!important;top:58px!important;transform:none!important;inset:auto;min-width:0!important;max-width:none!important;min-height:0;max-height:none!important;box-sizing:border-box;overflow:hidden;z-index:180;background:#292c24;border:1px solid #8d7854;border-radius:8px;box-shadow:0 8px 24px #080b0870;padding:0!important;flex-direction:column}
+#pub-room .floating-window .activity-header,#pub-room .floating-window #book-reader-toolbar,#pub-room #journal.floating-window header{cursor:grab;touch-action:none;user-select:none;padding:10px 12px;gap:8px;flex-shrink:0;background:#3c4033}
+#pub-room .floating-window .activity-header h3{font-size:20px;margin:3px 0}#pub-room .floating-window .activity-header p{font-size:11px;line-height:1.4}#pub-room .floating-window .activity-kicker{font-size:9px}
+#pub-room .floating-window .activity-content{min-height:0;flex:1;overflow:auto;padding:10px 12px 19px;overscroll-behavior:contain}
+#pub-room .floating-window .menu-grid{grid-template-columns:1fr}#pub-room .floating-window .menu-item{font-size:13px;padding:7px}
+#pub-room #book-reader.floating-window{align-items:stretch;justify-content:stretch}#pub-room #book-reader-inner{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;border:0;border-radius:0}#pub-room #book-frame{flex:1;min-height:0;width:100%}
+#pub-room #journal.floating-window{display:flex}#pub-room #journal[hidden]{display:none!important}#pub-room #journal.floating-window>p,#pub-room #journal.floating-window .journal-progress{padding:0 12px;font-size:12px}#pub-room #journal-items{overflow:auto;min-height:0;padding:0 12px 18px;font-size:13px}
+.window-resize{position:absolute;bottom:0;right:0;z-index:2;cursor:nwse-resize;touch-action:none;width:22px;height:22px;color:#e8c68b;background:#36392e;border:0;border-radius:5px 0 0 0;font:14px system-ui;padding:0}.window-dragging iframe{pointer-events:none}.window-dragging .activity-header{cursor:grabbing!important}
+@media(max-width:640px){#pub-room .floating-window .activity-header h3{font-size:16px}#pub-room .floating-window .activity-header p{display:none}}

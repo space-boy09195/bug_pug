@@ -1,0 +1,17 @@
+/* Floating, non-blocking activity dialogs. Position/size stays within the game room. */
+function initActivityWindows(){
+ const room=document.getElementById('pub-room'),panels=[...room.querySelectorAll('.popup,#journal,#book-reader')];
+ const saved=new Map();
+ function bounds(el,x,y,w,h){const W=room.clientWidth,H=room.clientHeight;w=Math.min(Math.max(Math.min(240,W-12),w),W-12);h=Math.min(Math.max(Math.min(132,H-12),h),H-12);return {x:Math.max(6,Math.min(W-w-6,x)),y:Math.max(6,Math.min(H-h-6,y)),w,h};}
+ function apply(el,b){el.style.setProperty('left',b.x+'px','important');el.style.setProperty('top',b.y+'px','important');el.style.setProperty('width',b.w+'px','important');el.style.setProperty('height',b.h+'px','important');saved.set(el,b);}
+ function fit(el){if(el.hidden||getComputedStyle(el).display==='none')return;const W=room.clientWidth,H=room.clientHeight,old=saved.get(el);if(W<30||H<30)return;if(old){apply(el,bounds(el,old.x,old.y,old.w,old.h));return;}const w=Math.min(el.id==='book-reader'?460:330,W*.64),h=Math.min(el.id==='book-reader'?440:365,H*.74);apply(el,bounds(el,W-w-12,Math.min(58,H-h-6),w,h));}
+ for(const el of panels){el.classList.add('floating-window');el.setAttribute('role','dialog');el.setAttribute('aria-modal','false');const header=el.querySelector('.activity-header,#book-reader-toolbar,header');if(!header)continue;const title=header.querySelector('h3,#book-reader-title');if(title){title.id=title.id||el.id+'-title';el.setAttribute('aria-labelledby',title.id);}else el.setAttribute('aria-label','Tavern journal');
+ const handle=document.createElement('button');handle.type='button';handle.className='window-resize';handle.title='Drag to resize';handle.setAttribute('aria-label','Resize window; use arrow keys');handle.textContent='◢';el.append(handle);
+ function begin(e,resize){if(e.button!==0||(!resize&&e.target.closest('button,input,select,textarea,a')))return;fit(el);const b=saved.get(el);if(!b)return;e.preventDefault();const target=e.currentTarget;target.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY;el.classList.add('window-dragging');const move=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;apply(el,bounds(el,b.x+(resize?0:dx),b.y+(resize?0:dy),b.w+(resize?dx:0),b.h+(resize?dy:0)));};const done=()=>{target.removeEventListener('pointermove',move);target.removeEventListener('pointerup',done);target.removeEventListener('pointercancel',done);el.classList.remove('window-dragging');};target.addEventListener('pointermove',move);target.addEventListener('pointerup',done);target.addEventListener('pointercancel',done);}
+ header.addEventListener('pointerdown',e=>begin(e,false));handle.addEventListener('pointerdown',e=>begin(e,true));
+ handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();fit(el);const b=saved.get(el);if(b)apply(el,bounds(el,b.x,b.y,b.w+(e.key==='ArrowRight'?16:e.key==='ArrowLeft'?-16:0),b.h+(e.key==='ArrowDown'?16:e.key==='ArrowUp'?-16:0)));});
+ new MutationObserver(()=>{if(!el.hidden&&getComputedStyle(el).display!=='none'&&!saved.has(el))fit(el);}).observe(el,{attributes:true,attributeFilter:['style','hidden']});
+ }
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>panels.forEach(fit)).observe(room);else window.addEventListener('resize',()=>panels.forEach(fit));
+}
+document.addEventListener('DOMContentLoaded',initActivityWindows);
