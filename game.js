@@ -47,12 +47,13 @@ function seatSlots(o){if(o.id!=='bar'&&!o.id.startsWith('table'))return [];const
 function stool(x,y,id){artStool(x,y,id);}
 function table(o){artTable(o);}
 function drawStation(o){const {x,y,w,h,id}=o;ground(x-.15,y+.2,w+.3,h+.14,'#655c50');
- if(id==='bar'){box3(x,y,w,.75,1.65,DARK,id);for(let i=0;i<12;i++){const bx=x+.35+i*(w-.7)/12;box3(bx,y+.2,.28,.35,.5,['#87a37a','#526f52','#415448'],id,1.65);}box3(x,y+1.05,w,.78,1.05,DARK,id);box3(x-.1,y+1,w+.2,.98,.18,WOOD,id,1.05);for(let i=0;i<5;i++)stool(x+.5+i*(w-1.4)/5,y+h-.35,id);}
+ if(id==='bar'){copperCounter(o);return;}
+ else if(id==='table1')copperRoundTable(o);
  else if(id.startsWith('table'))table(o);
- else if(id==='fire'){box3(x,y,w,.35,2.5,STONE,id);box3(x,y+.35,.6,h*.7-.35,2.5,STONE,id);box3(x+w-.6,y+.35,.6,h*.7-.35,2.5,STONE,id);box3(x+.6,y+.35,w-1.2,h*.7-.35,.65,STONE,id,1.85);box3(x+.35,y+.35,w-.7,h*.7,.2,STONE,id);flames.push([x+w/2,y+h*.55,.28]);box3(x-.12,y+h*.65,w+.24,.5,.22,STONE,id,1.8);}
+ else if(id==='fire'){copperFire(o);return;}
  else if(id==='shelf'){box3(x,y,w,.22,2.2,DARK,id);box3(x,y+.22,.14,h-.22,2.2,DARK,id);box3(x+w-.14,y+.22,.14,h-.22,2.2,DARK,id);box3(x+.14,y+.22,w-.28,h-.22,.14,WOOD,id,2.06);for(let k=0;k<3;k++){box3(x+.15,y+.22,w-.30,h-.22,.12,WOOD,id,.4+k*.64);for(let i=0;i<5;i++){const col=[['#b68355','#80543d','#624030'],['#7c9472','#4b6550','#394d40'],['#947b9d','#64526f','#4d4055']][(k+i)%3];box3(x+.2+i*(w-.35)/5,y+h-.48,.27,.32,.43,col,id,.52+k*.64);}}}
  else if(id==='board'){box3(x+.15,y+.25,.22,.22,1.9,DARK,id);box3(x+w-.35,y+.25,.22,.22,1.9,DARK,id);box3(x,y,w,.26,1.28,WOOD,id,.8);for(let i=0;i<3;i++)face([[x+.2+i*.86,y+.27,1],[x+.8+i*.86,y+.27,1],[x+.8+i*.86,y+.27,1.75],[x+.2+i*.86,y+.27,1.75]],i%2?'#d9c29a':'#efe0b6',id);}
- else if(id==='barrel'){box3(x+.4,y+.4,w-.8,h-.7,1.2,WOOD,id);box3(x+.32,y+.32,w-.64,h-.54,.14,GOLD,id,.34);box3(x+.32,y+.32,w-.64,h-.54,.14,GOLD,id,.95);}
+ else if(id==='barrel'){return;}
  else if(id==='music'){box3(x+.25,y+.4,w-.5,h-.8,1.4,['#8d789b','#59445f','#40334a'],id);box3(x+.48,y+.55,w-.96,h-1.12,.12,GOLD,id,1.4);box3(x+.7,y+.8,.65,.65,.24,['#3f3947','#272430','#211e29'],id,1.52);}
  else if(id==='cauldron'){const cx=x+w/2,cy=y+h/2;for(let i=0;i<3;i++)box3(cx-.7+i*.65,cy+.3,.22,.22,.45,STONE,id);const ring=(r,z)=>Array.from({length:8},(_,i)=>[cx+Math.cos(i*Math.PI/4)*r,cy+Math.sin(i*Math.PI/4)*r,z]);const lower=ring(.65,.35),upper=ring(1.1,1.3);for(let i=0;i<8;i++)face([lower[i],lower[(i+1)%8],upper[(i+1)%8],upper[i]],['#49545a','#3a464b','#303a3f'][i%3],id);const inner=ring(.88,1.3);for(let i=0;i<8;i++)face([upper[i],upper[(i+1)%8],inner[(i+1)%8],inner[i]],'#89928b',id);face(ring(.88,1.26),'#628a58',id);}
 }
@@ -66,7 +67,7 @@ function drawStatic(){hitFaces=[];flames=[];artLights=[];const W=canvas.width,H=
  const westStart=worldFaces.length;box3(-.32,0,.32,ROWS,1.7,STONE);for(let i=0;i<ROWS;i+=3)box3(-.36,i,.42,.12,1.76,DARK);worldFaces.slice(westStart).forEach(f=>f.wall='west');
  for(const [x,y,w,d] of ROOM_WALLS){const begin=worldFaces.length;box3(x,y,w,d,3.25,['#b5a58b','#8a7964','#726353']);for(let z=.72;z<3.1;z+=.75)box3(x-.015,y-.015,w+.03,d+.03,.045,['#72634e','#71624f','#655746'],null,z);box3(x-.05,y-.05,w+.1,d+.1,.13,DARK,null,3.25);worldFaces.slice(begin).forEach(f=>f.partition=true);const low=worldFaces.length;box3(x,y,w,d,.12,['#a18d71','#6d5b46','#61513e']);worldFaces.slice(low).forEach(f=>f.partition=true);}
  for(const [x,y] of [[12,14.2],[40,14.2],[12,19.8],[40,19.8]]){box3(x-2.08,y-.3,.28,.6,3.4,DARK);box3(x+1.8,y-.3,.28,.6,3.4,DARK);box3(x-2.08,y-.3,4.16,.6,.34,WOOD,null,3.06);}
- artRoomFloor();artMasonry();artRoomTrim();artInteriorFinish();artGrandHall();for(const o of OBJECTS){drawStation(o);artDecorStation(o);artStationFinish(o);}
+ artRoomFloor();artMasonry();artRoomTrim();artInteriorFinish();artGrandHall();copperFloor();copperWallArt();copperDecor();for(const o of OBJECTS){drawStation(o);if(!['bar','fire','barrel','table1'].includes(o.id)){artDecorStation(o);artStationFinish(o);}}
 }
 function inside(p,points){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
 function pointer(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}

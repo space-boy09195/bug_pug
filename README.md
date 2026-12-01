@@ -80,3 +80,5 @@ Welcome and character creation: direct six-species selection with a rotating pre
 Startup loading overlay displays initialization milestones (not measured byte progress), yields a paint before heavy setup, stays visible until local character initialization is complete, and exposes retry on failures or slow startup. Network startup steps have timeouts with offline fallback. Version refresh shows its own loading state.
 
 Map (M) now toggles a separate north-up live position panel. Shows actual character anchors (including chairs), direction, online player markers, current area, furniture/stations and room walls. No change to the main POV, zoom or activity camera. Background is cached and markers refresh at up to 10 Hz. V retains manual POV cycling.
+
+Copper Hall reference-inspired rebuild: timber/plaster walls, golden plank flooring, round tavern tables, square wooden stools, polygonal casks and barrels, bottle shelving, mugs, stone arch fireplace and warm lanterns. Existing interaction footprints and seat IDs retained. Other rooms unchanged. Original procedural models, not a downloaded art pack.
