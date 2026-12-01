@@ -256,3 +256,25 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 .player-name{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){#header{padding:8px 10px;gap:6px;min-height:0}#header h1{font-size:12px}.tagline{display:none}#connection-status,#online-count{font-size:12px;padding:4px 6px}#app{padding:6px;gap:6px}#sidebar{width:100%;height:210px;flex-shrink:0} .room-banner{font-size:13px;padding:4px 7px;top:4px;left:4px}.room-banner small{display:none}.popup{max-width:calc(100% - 16px);max-height:calc(100% - 16px)}#move-hint{font-size:12px}#modal{max-width:94vw}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* V3: character art, adventure HUD and journal */
+.bug-sprite{width:40px;height:40px;image-rendering:pixelated;display:block;filter:drop-shadow(0 3px 0 #130f20)}
+.bug-reveal .bug-sprite{width:112px;height:112px;margin:auto}
+.player-emoji{position:relative}
+.player{pointer-events:none}
+.player:not(:has(.is-self)) {transition:left .14s linear,top .14s linear}
+#player-card{display:flex;align-items:center;gap:12px;padding:12px;background:#2b2034;border-bottom:1px solid #59465d}
+#player-card strong{display:block;font-size:22px;color:#f4c982;overflow-wrap:anywhere}
+#player-card small{display:block;font-size:15px;color:var(--mist)}
+#presence-list{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;max-height:66px;overflow:auto;border-bottom:1px solid #59465d}
+#presence-list span{font-size:14px;background:#34283e;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}
+#tavern-tools{position:absolute;bottom:34px;left:8px;right:8px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;z-index:130;pointer-events:none}
+#tavern-tools button,#journal button{pointer-events:auto;background:#211829f5;color:#efd3a4;border:1px solid #957044;border-radius:6px;padding:7px 10px;font:17px var(--retro-font);cursor:pointer}
+#tavern-tools button:hover{background:#493149}
+#journal{position:absolute;z-index:150;top:12px;right:12px;width:min(290px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#22192d;border:1px solid #a78350;border-radius:9px;padding:14px;font-size:17px;box-shadow:0 12px 30px #08060d}
+#journal[hidden]{display:none}
+#journal header{display:flex;align-items:center;justify-content:space-between;color:#f4c982;font-size:21px}
+#journal-items div{padding:5px;border-bottom:1px solid #48374c;color:#b9a9c5}
+#journal-items .done{color:#f0c880}
+.popup,#book-reader{z-index:160}
+@media(max-width:640px){#player-card{padding:3px 8px}#player-card strong{font-size:17px}#profile-sprite .bug-sprite{width:24px;height:24px}#player-card small{font-size:12px}#presence-list{max-height:28px;padding:2px 5px}#sidebar-header{padding:5px 10px}#sidebar-header small{display:none}#tavern-tools{bottom:22px;gap:3px}#tavern-tools button{font-size:13px;padding:3px 5px}.player-emoji .bug-sprite{width:28px;height:28px}}

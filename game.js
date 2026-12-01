@@ -55,8 +55,8 @@ function resizeCanvas() {
   const room = document.getElementById('pub-room');
   canvas.width  = room.clientWidth;
   canvas.height = room.clientHeight;
-  TW = Math.floor(canvas.width  / COLS);
-  TH = Math.floor(canvas.height / ROWS);
+  TW = canvas.width / COLS;
+  TH = canvas.height / ROWS;
 }
 
 function getTile(e) {
@@ -72,6 +72,7 @@ function onCanvasClick(e) {
   const obj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h);
 
   if (obj) {
+    recordVisit(obj.id);
     if (obj.popup) {
       closeAllPopups();
       const pop = document.getElementById(obj.popup);
@@ -102,9 +103,7 @@ function onCanvasClick(e) {
   // click-to-move
   closeAllPopups();
   const r = document.getElementById('pub-room').getBoundingClientRect();
-  myX = clamp(((e.clientX - r.left) / r.width)  * 100, 2, 98);
-  myY = clamp(((e.clientY - r.top)  / r.height) * 100, 5, 98);
-  moveSelf();
+  setWalkTarget(clamp(((e.clientX-r.left)/r.width)*100,2,98),clamp(((e.clientY-r.top)/r.height)*100,5,98));
   const rip = document.createElement('div'); rip.className = 'ripple';
   rip.style.left = (e.clientX - r.left) + 'px';
   rip.style.top  = (e.clientY - r.top)  + 'px';

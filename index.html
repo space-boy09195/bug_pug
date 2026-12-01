@@ -44,10 +44,10 @@
 <div id="app">
   <div id="pub-room" tabindex="0">
     <canvas id="pub-canvas"></canvas>
-    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Explore the tavern • Tap an object to interact</small></div><div id="move-hint">WASD / ↑↓←→ · click to walk · click objects to interact</div>
+    <div class="room-banner"><span>✦ THE COMMON ROOM</span><small>Explore the tavern • Tap an object to interact</small></div><nav id="tavern-tools" aria-label="Tavern activities"><button data-place="bar">🍺 Bar</button><button data-place="table2">🎲 Games</button><button data-place="shelf">📚 Library</button><button data-place="board">📜 Board</button><button data-place="music">♫ Music</button><button id="journal-toggle">✦ Journal</button></nav><div id="move-hint">WASD / ↑↓←→ · click to walk · click objects to interact</div>
 
     <!-- BAR POPUP -->
-    <div id="popup-bar" class="popup" style="display:none">
+    <section id="journal" hidden><header>✦ Tavern journal <button id="journal-close" aria-label="Close journal">×</button></header><p>Explore the pub and collect memories. Saved on this device.</p><div id="journal-items"></div></section><div id="popup-bar" class="popup" style="display:none">
       <h3>🍺 THE BAR</h3>
       <p>The bartender slides over a worn menu…</p>
       <div class="popup-btn-row">
@@ -128,7 +128,7 @@
 
   </div>
 
-  <aside id="sidebar">
+  <aside id="sidebar"><section id="player-card"><div id="profile-sprite"></div><div><strong id="profile-name">Traveler</strong><small id="profile-role">Find your bug persona</small></div></section><div id="presence-list" aria-label="Online players"></div>
     <div id="sidebar-header">💬 PUB CHAT <small>Conversation by the hearth</small></div>
     <div id="chat-log" role="log" aria-live="polite"></div>
     <div id="chat-input-row">
@@ -138,7 +138,9 @@
   </aside>
 </div>
 
+<script src="sprites.js"></script>
 <script src="players.js"></script>
+<script src="tavern.js"></script>
 <script src="chat.js"></script>
 <script src="game.js"></script>
 <script src="interactions.js"></script>
@@ -162,6 +164,7 @@
   let quizAnswer = null;
 
   window.addEventListener('DOMContentLoaded', () => {
+    try {document.getElementById('nickname-input').value=localStorage.getItem('bugpub.nickname')||''} catch {}
     const c = document.getElementById('quiz-options');
     QUIZ.options.forEach((o, i) => {
       const b = document.createElement('button');
@@ -181,6 +184,7 @@
     const r = document.getElementById('nickname-input').value.trim();
     if (!r) { document.getElementById('nickname-input').focus(); return; }
     myNickname = r.substring(0, 18);
+    try {localStorage.setItem('bugpub.nickname',myNickname)} catch {}
     document.getElementById('step-1').style.display = 'none';
     document.getElementById('step-2').style.display = '';
   }
@@ -188,13 +192,14 @@
     if (quizAnswer === null) return;
     const w = QUIZ.options[quizAnswer].w;
     myEmoji = Object.entries(w).sort((a,b) => b[1]-a[1])[0][0];
-    document.getElementById('bug-reveal-emoji').textContent = myEmoji;
+    document.getElementById('bug-reveal-emoji').replaceChildren(makeBugSprite(myEmoji));
     document.getElementById('bug-reveal-name').textContent  = BUG_NAMES[myEmoji] || myEmoji;
     document.getElementById('step-2').style.display = 'none';
     document.getElementById('step-3').style.display = '';
   }
   function enterPub() {
     document.getElementById('modal-overlay').style.display = 'none';
+    initTavern();
     initPub();
   }
 </script>

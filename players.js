@@ -29,8 +29,8 @@ let   lastSyncTime = 0;
 ---------------------------------------------------------------- */
 async function initPub() {
   myId = 'bug_' + (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
-  myX  = 20 + Math.random() * 60;
-  myY  = 25 + Math.random() * 50;
+  myX = 40 + Math.random()*8;
+  myY = 78 + Math.random()*5;
 
   // canvas + render loop started in game.js
   initCanvas();
@@ -112,6 +112,7 @@ async function initPub() {
   }
 
   addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
+  updateCount(Object.keys(players).length);
 }
 
 /* ----------------------------------------------------------------
@@ -127,7 +128,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
     ne.className = 'player-name' + (isSelf ? ' is-self' : '');
     ne.textContent = nick;
     const em = document.createElement('div');
-    em.className = 'player-emoji'; em.textContent = emoji;
+    em.className = 'player-emoji'; em.appendChild(makeBugSprite(emoji));
     el.appendChild(ne); el.appendChild(em);
     room.appendChild(el);
     e = { id, nick, emoji, x, y, el, em, isSelf };
@@ -136,6 +137,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
   e.x = x; e.y = y;
   e.el.style.left = x + '%';
   e.el.style.top  = y + '%';
+  e.el.style.zIndex = String(10+Math.floor(y));
 }
 
 function removePlayer(id) {
@@ -194,21 +196,25 @@ function setupInput() {
   // movement loop
   (function loop(now = performance.now()) {
     const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
+    const ox=myX, oy=myY;
     let moved = false;
     if (keysDown['ArrowUp']    || keysDown['w'] || keysDown['W']) { myY -= STEP * .35 * dt; moved = true; }
     if (keysDown['ArrowDown']  || keysDown['s'] || keysDown['S']) { myY += STEP * .35 * dt; moved = true; }
     if (keysDown['ArrowLeft']  || keysDown['a'] || keysDown['A']) { myX -= STEP * .35 * dt; moved = true; }
     if (keysDown['ArrowRight'] || keysDown['d'] || keysDown['D']) { myX += STEP * .35 * dt; moved = true; }
-    if (moved) moveSelf();
+    if(moved) {walkTarget=null; if(blocked(myX,oy))myX=ox; if(blocked(myX,myY))myY=oy; if(myX!==ox||myY!==oy)moveSelf();}
+    else if(walkTarget) advanceWalk(dt);
     requestAnimationFrame(loop);
   })();
 }
 
+let positionTail;
 function moveSelf() {
   myX = clamp(myX, 2, 98); myY = clamp(myY, 5, 98);
   addOrUpdatePlayer(myId, myNickname, myEmoji, myX, myY, true);
-  hop(myId);
+  const nowHop=performance.now(); if(!players[myId].lastHop || nowHop-players[myId].lastHop>260){hop(myId);players[myId].lastHop=nowHop;}
   const now = Date.now();
+  clearTimeout(positionTail); if(supabaseClient) positionTail=setTimeout(()=>{if(supabaseClient) supabaseClient.from('players').update({x:myX,y:myY,updated_at:new Date().toISOString()}).eq('id',myId).then(({error})=>{if(error)connectionStatus('Sync error')});},180);
   if (supabaseClient && now - lastSyncTime > SYNC_MS) {
     lastSyncTime = now;
     supabaseClient.from('players')
@@ -219,4 +225,4 @@ function moveSelf() {
 
 /* ── helpers ── */
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-function updateCount(n) { document.getElementById('online-count').textContent = `🟢 ${n} online`; }
+function updateCount(n) { if(typeof renderPresence==='function')renderPresence(); document.getElementById('online-count').textContent = `🟢 ${n} online`; }
