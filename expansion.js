@@ -8,7 +8,7 @@ function stairPrism(x0,x1,y0,y1,z0,z1,depth,id,colors=ART.oak){
  face(A,colors[0],id);for(let i=0;i<4;i++)face([A[i],B[i],B[(i+1)%4],A[(i+1)%4]],colors[i%2?2:1],id);
 }
 function drawExpansionStation(o){if(!o.id.startsWith('stairs'))return false;
- const {x,y,w,h,id}=o,up=true,high=2.35,N=12,landing=1.10,run=h-landing,step=run/N;
+ const {x,y,w,h,id}=o;if(id==='stairsDown'){drawDescendingStairs(o);return true;}const up=true,high=2.35,N=12,landing=1.10,run=h-landing,step=run/N;
  const level=q=>up?high*(1-q):high*q;
  const start=up?y+landing:y,end=up?y+h:y+run,topY=up?y:y+run;
  const trim=['#c39a62','#9d7045','#775033'],wood=['#b98c55','#8a603c','#68472e'],dark=['#89613e','#68472e','#4d3527'];
@@ -56,12 +56,26 @@ for(const [x,y] of [[54.5,3],[72.9,2.4],[55.2,9],[74,12.4],[55,24],[56,30],[73.8
 for(const [x,y] of [[58.8,14.4],[64.4,19.7],[58.8,30],[64.4,3]]){box3(x-.18,y-.18,.36,.36,.13,ART.stone);box3(x-.10,y-.10,.20,.20,1.55,ART.oak);artLantern(x,y,1.55);}
 for(const [x,y] of [[56.7,5.2],[56.7,11.5],[56.7,26.2],[71.8,13],[71.8,20.1]]){box3(x-.65,y-.33,1.3,.66,.16,ART.stone);artQuad(x-.56,y-.24,1.12,.48,.165,'#574635');for(let i=0;i<5;i++){const X=x-.45+i*.22;for(let k=0;k<3;k++){const a=k*2.1+i;face([[X,y,.17],[X+.12*Math.cos(a),y+.12*Math.sin(a),.52],[X+.18*Math.cos(a+.6),y+.18*Math.sin(a+.6),.35]],i%2?'#75934e':'#42683e');}artCylinder(X,y,.43,.075,.045,i%2?'#c8a57f':'#d4b96c',null,6,.06);}}
 for(let i=0;i<8;i++){const x=54+i*2.9;box3(x,33,.18,.18,.88,ART.oak);if(i<7){box3(x,33.04,2.9,.10,.13,ART.oak,null,.60);box3(x,33.04,2.9,.10,.10,ART.oak,null,.25);}}
-artQuad(.15,35.6,51.5,14.1,.062,'#674b32');artPlankTop(.3,35.8,51.1,13.8,.065);drawUpperFixtures();for(const [x,y] of [[3,36.5],[23,36.5],[42,36.5],[3,48],[23,48],[42,48]])artLantern(x,y,1.9);
+for(const [X,Y,W,H] of [[.15,35.6,51.5,1.4],[.15,37,45.85,5],[49,37,2.65,5],[.15,42,51.5,7.7]]){artQuad(X,Y,W,H,.062,'#674b32');artPlankTop(X,Y,W,H,.065);}drawUpperFixtures();for(const [x,y] of [[3,36.5],[23,36.5],[42,36.5],[3,48],[23,48],[42,48]])artLantern(x,y,1.9);
 }
-const UPPER_FIXTURES=[{kind:'shelf',x:3,y:36.7,w:5,h:1.05},{kind:'shelf',x:27,y:36.7,w:7,h:1.05},{kind:'bench',x:3,y:40,w:2,h:2.6},{kind:'bench',x:19,y:39,w:2,h:3.5},{kind:'desk',x:39,y:37,w:4,h:1.6},{kind:'cabinet',x:39,y:46,w:4,h:1.3},{kind:'planter',x:2,y:47,w:1.2,h:1.2},{kind:'planter',x:24,y:47,w:1.2,h:1.2}];
+const UPPER_FIXTURES=[{kind:'shelf',x:3,y:36.7,w:5,h:1.05},{kind:'shelf',x:27,y:36.7,w:7,h:1.05},{kind:'desk',x:39,y:37,w:4,h:1.6},{kind:'cabinet',x:39,y:46,w:4,h:1.3},{kind:'planter',x:2,y:47,w:1.2,h:1.2},{kind:'planter',x:24,y:47,w:1.2,h:1.2}];
 function drawUpperFixtures(){for(const o of UPPER_FIXTURES){const {x,y,w,h,kind}=o;if(kind==='shelf'){box3(x,y,w,h,2.1,ART.oak);for(let j=0;j<3;j++){box3(x+.12,y+h-.03,w-.24,.10,.08,ART.oak,null,.42+j*.55);for(let i=0;i<Math.floor(w/.33);i++){const X=x+.16+i*.33;box3(X,y+.18,.24,h-.20,.30+artNoise(i,j)*.12,[['#a77d50','#815039','#68412c'],['#84936b','#566e4b','#40513a'],['#91768e','#6b536c','#4b384b']][(i+j)%3],null,.49+j*.55);}}}else if(kind==='bench'){box3(x,y,w,h,.22,ART.oak);box3(x+.12,y+.12,w-.24,h-.24,.18,['#92735a','#694e3b','#4d392e'],null,.42);box3(x,y,.20,h,.70,ART.oak,null,.60);box3(x+.18,y,.20,h,.52,['#92735a','#694e3b','#4d392e'],null,.65);for(const Y of [y,y+h-.17])box3(x,Y,w,.17,.24,ART.oak,null,.60);}else if(kind==='planter'){artCylinder(x+w/2,y+h/2,.06,.52,.45,'#9a6d49',null,10,.62);for(let i=0;i<8;i++){const a=i*Math.PI/4,X=x+w/2,Y=y+h/2;face([[X,Y,.47],[X+.48*Math.cos(a),Y+.48*Math.sin(a),1.18],[X+.25*Math.cos(a+.7),Y+.25*Math.sin(a+.7),.72]],i%2?'#799653':'#486c41');}}else{box3(x,y,w,h,.86,ART.oak);box3(x-.04,y-.04,w+.08,h+.08,.14,ART.oak,null,.86);artPlankTop(x,y,w,h,1.005);artLantern(x+w-.4,y+.3,1.01);if(kind==='desk'){box3(x+.7,y+.35,.75,.55,.08,['#cdb98c','#a2885b','#715338'],null,1.01);artQuad(x+.74,y+.39,.67,.47,1.095,'#dfcfaa');}}}
  // Reading and lounge rugs have matching narrow borders, with a clear central hall.
  for(const [x,y,w,h] of [[2.5,38.4,19.7,6.6],[26,38.4,17.8,6.6]]){artQuad(x,y,w,h,.071,'#ad9265');artQuad(x+.13,y+.13,w-.26,h-.26,.072,x<10?'#72524a':'#52654c');}
  // Window panels and timber trim on the north wall.
  for(const X of [10,16,22,36,42]){box3(X,36.05,2.4,.12,1.45,ART.oak,null,.93);face([[X+.15,36.19,1.08],[X+2.25,36.19,1.08],[X+2.25,36.19,2.21],[X+.15,36.19,2.21]],'#9bafaa');box3(X+1.14,36.20,.10,.06,1.15,ART.oak,null,1.07);box3(X+.15,36.20,2.10,.06,.10,ART.oak,null,1.63);}
 }
+
+function drawDescendingStairs(o){const {x,y,w,h,id}=o,N=12,landing=.80,run=h-landing,step=run/N,depth=2.15;const trim=['#c39a62','#9d7045','#775033'];
+// Visible descending profile is rendered in a recessed well; top tread is level with the upper floor.
+// A dark backing prevents the ground beneath the separate level from showing through.
+box3(x+.12,y+.08,w-.24,.16,2.7,ART.oak,id);face([[x+.28,y+.26,.085],[x+w-.28,y+.26,.085],[x+w-.28,y+.26,2.48],[x+.28,y+.26,2.48]],'#26231f',id);
+for(let i=0;i<N;i++){const Y=y+i*step,z=.10-depth*(N-i)/N;box3(x+.20,Y,w-.40,step+.004,.12,trim,id,z);}
+// Surface-height landing at the south end, railings alongside opening.
+box3(x+.12,y+run,w-.24,landing,.08,ART.oak,id);artPlankTop(x+.16,y+run+.03,w-.32,landing-.06,.084,id);
+for(const X of [x+.08,x+w-.22]){for(let j=0;j<4;j++){const Y=y+.13+j*(h-.26)/3;box3(X,Y,.14,.14,.90,ART.oak,id,.075);}box3(X-.035,y+.09,.21,h-.15,.12,trim,id,.91);}
+const entryY=y+h+.02;for(const X of [x-.65,x+w+.10])box3(X,entryY,.35,.28,2.75,ART.oak,id);box3(x-.65,entryY,w+1.10,.28,.32,ART.oak,id,2.43);
+}
+function insideDownWell(x,y){return x>=46.2&&x<48.8&&y>=37&&y<41.2;}
+
+function drawSofa(o){const {x,y,w,h,id}=o,cloth=['#a08365','#795b45','#503b2d'];for(const X of [x+.14,x+w-.28])for(const Y of [y+.14,y+h-.28])box3(X,Y,.14,.14,.23,ART.oak,id);box3(x,y,w,h,.22,ART.oak,id,.20);for(let i=0;i<2;i++)box3(x+.28,y+.16+i*(h-.32)/2,w-.42,(h-.32)/2-.025,.18,cloth,id,.42);box3(x,y,.20,h,.70,ART.oak,id,.60);box3(x+.18,y+.12,.20,h-.24,.52,cloth,id,.65);for(const Y of [y,y+h-.17])box3(x,Y,w,.17,.24,ART.oak,id,.60);}

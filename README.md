@@ -104,3 +104,5 @@ Courtyard layout v23: clear east exit promenade, relocated staircase alcove and 
 Staircase v24: continuous sloped timber rails and stringers, consistent risers/treads, solid landing with framed floor-transition doorway. Navigation approaches the low end only. Both stair entries remain portal transitions, not continuous vertically stacked floors.
 
 Tavern layout v25: enclosed stair alcoves, furniture aligned by activity zone, dedicated upstairs lounge and reading area with wall shelves, benches, desk, cabinet and window panels. Decorative fixtures participate in collision and minimap. Floor transitions remain separate levels.
+
+V26: upstairs stairwell descends below floor through a cutout; both upstairs sofas are interactive two-seat objects with independent occupancy, approach points and facing. Stair transfer still uses level transition.
