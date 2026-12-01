@@ -358,3 +358,31 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5ce89;outline-offse
 @keyframes celebration{50%{transform:translateY(-7px)}}
 @keyframes music-sway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @media(max-width:640px){#character-edit{font-size:12px;padding:4px}}
+
+/* Oblique tavern visual system */
+:root{--retro-font:system-ui,sans-serif;--pixel-font:Georgia,serif;--ember:#b69261;--ember-light:#f0d7a6;--parchment:#eee4d2;--mist:#b9b5a8;--mortar:#514a3d}
+#header{background:#262923;border-bottom:1px solid #625542;padding:10px 18px;min-height:54px}
+#header h1{font-size:22px;letter-spacing:2px;text-shadow:none}
+.tagline{font-size:12px;letter-spacing:1px}.tagline small{font-size:11px;color:#aaa99b}
+#app{background:#191b19;gap:14px;padding:12px}
+#pub-room{background:#191b1b;border:1px solid #4c483d;border-radius:8px}
+#game-hud{background:#262923;border-color:#4c483d;padding:8px 10px}
+#tavern-tools button{font:500 13px system-ui;background:#36392f;color:#eadbc0;border-color:#5d5645;border-radius:5px}
+#move-hint{font-size:12px;color:#d1c4aa}#move-hint small{font-size:10px}
+.room-banner{background:#22251fe8;border-color:#5d5645;color:#e6d1a9;font:600 12px system-ui}
+#sidebar{background:#242722;border-color:#4c483d;width:clamp(260px,23vw,335px)}
+#player-card,#sidebar-header,#chat-input-row{background:#30332b;border-color:#4c483d}
+#player-card strong{font-size:16px}#player-card small,#sidebar-header small{font-size:11px}
+#sidebar-header{font-size:13px;padding:11px 14px}
+#chat-tabs button,#dm-recipient,#presence-list button{font:500 13px system-ui}
+#chat-tabs button{background:#36392f;border-color:#5d5645}#chat-tabs button.active{background:#63503a;border-color:#c2a171}
+#chat-log .chat-entry{font-size:13px;background:#34372f}#chat-log .own-message{background:#4a4032}.chat-meta{font-size:12px}.chat-meta time{font-size:10px}.chat-empty{font-size:12px}
+#chat-scope,.roster-title{font-size:11px}#chat-input{font-size:13px}#chat-send-btn{font-size:13px}
+#character-edit,#chat-toggle,#online-count,#connection-status{font:500 12px system-ui;background:#30332b;border-color:#5d5645}
+.player-name{font:600 11px system-ui;background:#24251ee8;border-color:#6c614c;padding:3px 6px}
+.player-emoji .bug-sprite{image-rendering:auto;width:clamp(30px,3vw,48px);height:clamp(30px,3vw,48px)}
+.popup{background:#272a23;border-color:#8d7854}.activity-header{background:linear-gradient(135deg,#4c4232,#33382c);border-color:#6c614c}
+.popup .activity-header h3{font:600 26px Georgia,serif}.popup .activity-header p{font-size:13px}.activity-kicker{font-size:11px}
+.activity-content h4{font:600 17px Georgia,serif}.menu-item,.shelf-book{background:#34382e;border-color:#545747;font-size:14px}.menu-item small,.book-description{font-size:12px}.menu-action{font-size:12px}
+.activity-content .pop-btn,.game-switch button{font:600 13px system-ui}.activity-feedback,.activity-content label,.activity-content input,.activity-content textarea,.activity-content select{font-size:13px}
+@media(max-width:640px){#header h1{font-size:16px}#app{gap:5px;padding:5px}#sidebar{width:100%}#tavern-tools button{font-size:10px;padding:5px}#move-hint{font-size:10px}.room-banner{font-size:10px}#character-edit,#chat-toggle,#online-count,#connection-status{font-size:10px}.player-emoji .bug-sprite{width:30px;height:30px}}

@@ -41,3 +41,6 @@ The common room now has smaller peripheral stations and a larger open center, de
 
 ## Persistent character and activity animation
 The nickname and chosen persona are remembered locally and onboarding is skipped on refresh. Change character resets the appearance, not Supabase Auth or private inbox. Anonymous Auth is still needed for persistent DMs; guest ID is only a fallback. Activity poses and short gestures are broadcast live without message content and are not persisted. Seating is a crouched pose at the reachable approach to a table or bar, not an authoritative reserved chair slot. Remote animations are best-effort realtime visual effects.
+
+## Low-poly common room
+The room uses a custom oblique Canvas projection, faceted furniture, two wall elevations, projected player anchors and inverse pointer mapping. Existing 32×20 navigation coordinates and Supabase protocol are retained. The scene is cached on resize; animated flames and brewing effects render over it. This is 2.5D, not a full 3D engine; furniture does not depth-occlude DOM player sprites.

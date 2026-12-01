@@ -1,24 +1,6 @@
-/* ================================================================
-   game.js — HTML5 Canvas pixel-art pub room renderer
-================================================================ */
-let canvas, ctx, TW, TH, animFrame = 0, hoveredObj = null;
-const COLS = 32, ROWS = 20;
-
-const C = {
-  stoneA:'#35303b', stoneB:'#3b3440', grout:'#27232e',
-  wallA:'#161224',  wallB:'#131020',
-  barTop:'#a46c40', barFront:'#684127', barEdge:'#d09b62', barShelf:'#3d2010',
-  tableTop:'#956036', tableEdge:'#c18b55', chairSeat:'#4a2c14', chairBack:'#3a2010',
-  barrelWood:'#6b4020', barrelHoop:'#c8922a', barrelDark:'#3d2010',
-  shelfWood:'#4a2c14', book1:'#7b3030', book2:'#305070', book3:'#306040', book4:'#705030',
-  cauldronMetal:'#2a2a3a', cauldronRim:'#4a4a6a', cauldronLiquid:'#1a4a1a',
-  rugA:'#2a1a3a', rugBorder:'#5a3a6a',
-  fireplaceStone:'#2a2535', fireplaceDark:'#1a1525',
-  boardWood:'#5c3418', boardPaper:'#d4b870', boardText:'#3a2010',
-  musicBox:'#2a2040',
-};
-
-/* Objects players can click */
+/* Low-poly oblique tavern renderer. World coordinates remain 32 × 20. */
+let canvas,ctx,TW,TH,animFrame=0,hoveredObj=null,cauldronBubbling=false;
+const COLS=32,ROWS=20;
 const OLD_OBJECTS = [
   { id:'bar',      x:6,  y:1,  w:14, h:3,  label:'🍺 THE BAR',        emoji:'🍺', popup:'popup-bar'      },
   { id:'fire',     x:13, y:1,  w:5,  h:3,  label:'🔥 THE HEARTH',      emoji:'🔥', popup:null             },
@@ -33,284 +15,39 @@ const OLD_OBJECTS = [
 
 const ROOM_LAYOUT={bar:[7,1.2,11,2.3],fire:[21,1.2,4,2.5],shelf:[1,5,2.5,5],barrel:[27,1.5,2.5,2.5],board:[28,5,3,4],table1:[6,8,5,3.5],table2:[20,8,5,3.5],cauldron:[28,13,3,3.5],music:[1,13,2.5,3]};
 const OBJECTS=OLD_OBJECTS.map(o=>{const [x,y,w,h]=ROOM_LAYOUT[o.id];return {...o,x,y,w,h};});
-function drawAt(id,fn){const old=OLD_OBJECTS.find(o=>o.id===id),o=OBJECTS.find(o=>o.id===id);ctx.save();ctx.translate(o.x*TW,o.y*TH);ctx.scale(o.w/old.w,o.h/old.h);ctx.translate(-old.x*TW,-old.y*TH);fn();ctx.restore();}
 
-/* ── exported so interactions.js can trigger extra bubbles ── */
-let cauldronBubbling = false;
-
-function initCanvas() {
-  canvas = document.getElementById('pub-canvas');
-  ctx    = canvas.getContext('2d');
-  window.addEventListener('resize', resizeCanvas);
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCanvas).observe(document.getElementById('pub-room'));
-  resizeCanvas();
-
-  canvas.addEventListener('mousemove', e => {
-    const { tc, tr } = getTile(e);
-    hoveredObj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h) || null;
-    canvas.style.cursor = hoveredObj ? 'pointer' : 'crosshair';
-  });
-  canvas.addEventListener('mouseleave', () => { hoveredObj = null; canvas.style.cursor = 'crosshair'; });
-  canvas.addEventListener('click', onCanvasClick);
-
-  (function loop() { drawRoom(); requestAnimationFrame(loop); })();
+let camera={s:1,ox:0,oy:0},hitFaces=[],staticScene=null,flames=[];
+const project=(x,y,z=0)=>({x:camera.ox+(x-.32*y)*camera.s,y:camera.oy+(y*.72-z)*camera.s});
+function inverse(x,y){const wy=(y-camera.oy)/(.72*camera.s);return {tc:(x-camera.ox)/camera.s+.32*wy,tr:wy};}
+function poly(points,color,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.7;ctx.stroke();}}
+function face(v,color,id){const points=v.map(p=>project(...p));poly(points,color);if(id)hitFaces.push({id,points});}
+function ground(x,y,w,h,color){face([[x,y,0],[x+w,y,0],[x+w,y+h,0],[x,y+h,0]],color);}
+function box3(x,y,w,d,h,colors,id,z=0){const [top,front,side]=colors;face([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],front,id);face([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],side,id);face([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],top,id);}
+const WOOD=['#aa7950','#70503a','#503a30'],DARK=['#79543c','#4f352b','#382a28'],STONE=['#aaa08b','#6b655e','#514d4a'],GOLD=['#d7b071','#a47d46','#795b36'];
+function stool(x,y,id){box3(x,y,.66,.56,.48,DARK,id);box3(x-.07,y-.07,.8,.7,.13,WOOD,id,.48);}
+function table(o){const {x,y,w,h,id}=o;const d=h*.64,ty=y+.45;for(const a of [x+.35,x+w-.6])for(const b of [ty+.25,ty+d-.38])box3(a,b,.24,.24,.82,DARK,id);box3(x,ty,w,d,.22,WOOD,id,.83);for(let i=0;i<2;i++)stool(x+.65+i*(w-1.8),y+h-.42,id);if(id==='table2'){for(let i=0;i<2;i++)box3(x+w*.46+i*.4,ty+d*.45,.3,.3,.3,['#eee0bf','#c6b28d','#9d8e78'],id,1.05);}else{box3(x+w*.5,ty+d*.45,.32,.32,.34,GOLD,id,1.05);}box3(x+w-.65,ty+.35,.13,.13,.36,['#f5d7a1','#d6b68e','#a98b6c'],id,1.05);flames.push([x+w-.59,ty+.41,1.49]);}
+function drawStation(o){const {x,y,w,h,id}=o;ground(x-.15,y+.2,w+.3,h+.14,'#221d1b48');
+ if(id==='bar'){box3(x,y,w,.75,1.65,DARK,id);for(let i=0;i<12;i++){const bx=x+.35+i*(w-.7)/12;box3(bx,y+.2,.28,.35,.5,['#87a37a','#526f52','#415448'],id,1.65);}box3(x,y+1.05,w,.78,1.05,DARK,id);box3(x-.1,y+1,w+.2,.98,.18,WOOD,id,1.05);for(let i=0;i<5;i++)stool(x+.5+i*(w-1.4)/5,y+h-.35,id);}
+ else if(id==='table1'||id==='table2')table(o);
+ else if(id==='fire'){box3(x,y,w,h*.7,2.5,STONE,id);box3(x+.35,y+h*.7,w-.7,.38,.2,STONE,id);face([[x+.6,y+h*.7+.01,.25],[x+w-.6,y+h*.7+.01,.25],[x+w-.6,y+h*.7+.01,1.65],[x+.6,y+h*.7+.01,1.65]],'#221c1a',id);flames.push([x+w/2,y+h*.72,1.02]);box3(x-.12,y+h*.65,w+.24,.5,.22,STONE,id,1.8);}
+ else if(id==='shelf'){box3(x,y,w,h,2.2,DARK,id);for(let k=0;k<3;k++){box3(x+.12,y+h-.38,w-.24,.4,.12,WOOD,id,.4+k*.64);for(let i=0;i<5;i++){const col=[['#b68355','#80543d','#624030'],['#7c9472','#4b6550','#394d40'],['#947b9d','#64526f','#4d4055']][(k+i)%3];box3(x+.2+i*(w-.35)/5,y+h-.48,.27,.32,.43,col,id,.52+k*.64);}}}
+ else if(id==='board'){box3(x+.15,y+.25,.22,.22,1.9,DARK,id);box3(x+w-.35,y+.25,.22,.22,1.9,DARK,id);box3(x,y,w,.26,1.28,WOOD,id,.8);for(let i=0;i<3;i++)face([[x+.2+i*.86,y+.27,1],[x+.8+i*.86,y+.27,1],[x+.8+i*.86,y+.27,1.75],[x+.2+i*.86,y+.27,1.75]],i%2?'#d9c29a':'#efe0b6',id);}
+ else if(id==='barrel'){box3(x+.4,y+.4,w-.8,h-.7,1.2,WOOD,id);box3(x+.32,y+.32,w-.64,h-.54,.14,GOLD,id,.34);box3(x+.32,y+.32,w-.64,h-.54,.14,GOLD,id,.95);}
+ else if(id==='music'){box3(x+.25,y+.4,w-.5,h-.8,1.4,['#8d789b','#59445f','#40334a'],id);box3(x+.48,y+.55,w-.96,h-1.12,.12,GOLD,id,1.4);box3(x+.7,y+.8,.65,.65,.24,['#3f3947','#272430','#211e29'],id,1.52);}
+ else if(id==='cauldron'){const cx=x+w/2,cy=y+h/2;for(let i=0;i<3;i++)box3(cx-.7+i*.65,cy+.3,.22,.22,.45,STONE,id);const ring=(r,z)=>Array.from({length:8},(_,i)=>[cx+Math.cos(i*Math.PI/4)*r,cy+Math.sin(i*Math.PI/4)*r,z]);const lower=ring(.65,.35),upper=ring(1.1,1.3);for(let i=0;i<8;i++)face([lower[i],lower[(i+1)%8],upper[(i+1)%8],upper[i]],['#49545a','#3a464b','#303a3f'][i%3],id);face(upper,'#89928b',id);face(ring(.88,1.32),'#628a58',id);}
 }
-
-function resizeCanvas() {
-  const room = document.getElementById('pub-room');
-  canvas.width  = room.clientWidth;
-  canvas.height = room.clientHeight;
-  TW = canvas.width / COLS;
-  TH = canvas.height / ROWS;
+function drawStatic(){hitFaces=[];flames=[];const W=canvas.width,H=canvas.height;ctx.fillStyle='#191b1b';ctx.fillRect(0,0,W,H);ground(-.35,-.35,32.7,20.7,'#36312c');for(let y=0;y<20;y++)for(let x=0;x<32;x++){const color=['#80786a','#867e70','#766e62','#8b8273'][(x*13+y*7+x*y)%4];ground(x+.018,y+.018,.964,.964,color);}
+ ground(12,5,7,8,'#634d46');ground(12.3,5.3,6.4,7.4,'#a48459');ground(12.6,5.6,5.8,6.8,'#74564b');for(let y=6.4;y<12;y+=1.5)face([[15.5,y,0],[16.5,y+.6,0],[15.5,y+1.2,0],[14.5,y+.6,0]],'#b99c70');
+ box3(0,-.32,32,.32,2.15,STONE);box3(-.32,0,.32,20,1.7,STONE);for(let i=0;i<32;i+=2)box3(i,-.35,.12,.42,2.22,DARK);for(let i=0;i<20;i+=3)box3(-.36,i,.42,.12,1.76,DARK);
+ for(const o of [...OBJECTS].sort((a,b)=>(a.y+a.h)-(b.y+b.h)))drawStation(o);
 }
-
-function getTile(e) {
-  const r = canvas.getBoundingClientRect();
-  return {
-    tc: (e.clientX - r.left) * (canvas.width  / r.width)  / TW,
-    tr: (e.clientY - r.top)  * (canvas.height / r.height) / TH
-  };
-}
-
-function onCanvasClick(e) {
-  if(!players[myId])return;
-  document.getElementById('journal').hidden=true;
-  const { tc, tr } = getTile(e);
-  const obj = [...OBJECTS].sort((a,b)=>a.w*a.h-b.w*b.h).find(o => tc >= o.x && tc < o.x+o.w && tr >= o.y && tr < o.y+o.h);
-
-  if(obj){requestActivity(obj);return;}
-
-  // click-to-move
-  closeAllPopups();
-  const r = document.getElementById('pub-room').getBoundingClientRect();
-  if(!setWalkTarget(((e.clientX-r.left)/r.width)*100,((e.clientY-r.top)/r.height)*100))return;
-  const rip = document.createElement('div'); rip.className = 'ripple';
-  rip.style.left = (e.clientX - r.left) + 'px';
-  rip.style.top  = (e.clientY - r.top)  + 'px';
-  document.getElementById('pub-room').appendChild(rip);
-  setTimeout(() => rip.remove(), 600);
-}
-
-/* ================================================================
-   DRAW
-================================================================ */
-function drawRoom() {
-  if (!ctx) return;
-  animFrame++;
-  const W = canvas.width, H = canvas.height;
-
-  // floor
-  for (let r = 0; r < ROWS; r++)
-    for (let c = 0; c < COLS; c++)
-      fill(c, r, 1, 1, ((r+c)%2===0) ? C.stoneA : C.stoneB);
-  ctx.strokeStyle = C.grout; ctx.lineWidth = 1;
-  for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r*TH); ctx.lineTo(W, r*TH); ctx.stroke(); }
-  for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c*TW, 0); ctx.lineTo(c*TW, H); ctx.stroke(); }
-
-  // wall top row
-  for (let c = 0; c < COLS; c++) fill(c, 0, 1, 1, c%2===0 ? C.wallA : C.wallB);
-  ctx.fillStyle = '#0a0816'; ctx.fillRect(0, TH-2, W, 3);
-
-  // A central open gathering area, with compact stations along its edges.
-  ctx.save();ctx.translate(12*TW,5*TH);ctx.scale(.53,1.9);ctx.translate(-5.5*TW,-4.5*TH);drawRug();ctx.restore();
-  drawAt('bar',drawBar);
-  drawAt('fire',drawFireplace);
-  drawAt('shelf',drawBookshelf);
-  drawAt('barrel',drawBarrel);
-  drawAt('board',drawNoticeBoard);
-  drawAt('music',drawMusicBox);
-  drawAt('table1',()=>drawTable(3,9,7,5,'🍺'));
-  drawAt('table2',()=>drawTable(16,9,7,5,'🎲'));
-  drawAt('cauldron',()=>drawCauldron(27,13));
-  drawCandle(4.8,5);drawCandle(26,5);drawCandle(5,15);drawCandle(26,16);
-  drawRoomLabels();
-  drawAmbientLight();
-
-  if (hoveredObj) {
-    ctx.fillStyle = 'rgba(180,143,224,.08)';
-    ctx.fillRect(hoveredObj.x*TW, hoveredObj.y*TH, hoveredObj.w*TW, hoveredObj.h*TH);
-    ctx.strokeStyle = 'rgba(180,143,224,.6)'; ctx.lineWidth = 2;
-    ctx.strokeRect(hoveredObj.x*TW+1, hoveredObj.y*TH+1, hoveredObj.w*TW-2, hoveredObj.h*TH-2);
-    ctx.fillStyle = 'rgba(220,200,255,.95)';
-    ctx.font = `bold ${Math.max(10, TH*.55)}px 'VT323',monospace`;
-    ctx.textAlign = 'center';
-    ctx.fillText(hoveredObj.emoji + ' ' + hoveredObj.label,
-      (hoveredObj.x + hoveredObj.w/2)*TW, (hoveredObj.y - .3)*TH);
-  }
-}
-
-function drawRoomLabels(){ctx.save();ctx.textAlign='center';ctx.font='bold '+Math.max(11,Math.min(16,TH*.4))+'px VT323,monospace';for(const o of OBJECTS){const label=o.label.replace(/^\S+\s/,'');const x=(o.x+o.w/2)*TW,y=(o.y-.18)*TH;const w=ctx.measureText(label).width+14;ctx.fillStyle='#211b25d9';ctx.fillRect(x-w/2,y-14,w,18);ctx.fillStyle='#ecd5ad';ctx.fillText(label,x,y);}ctx.restore();}
-function fill(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x*TW, y*TH, w*TW, h*TH); }
-function stroke(x, y, w, h, col, lw=1) { ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.strokeRect(x*TW+.5, y*TH+.5, w*TW-1, h*TH-1); }
-
-function drawRug() {
-  ctx.fillStyle = C.rugA; ctx.fillRect(5.5*TW, 4.5*TH, 15*TW, 4*TH);
-  ctx.strokeStyle = C.rugBorder; ctx.lineWidth = Math.max(2, TH*.18);
-  ctx.strokeRect(5.5*TW+4, 4.5*TH+4, 15*TW-8, 4*TH-8);
-  ctx.fillStyle = 'rgba(100,60,140,.25)';
-  for (let i = 0; i < 5; i++) {
-    const cx = (7+i*2.5)*TW, cy = 6.5*TH, r = TH*.5;
-    ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.lineTo(cx+r,cy); ctx.lineTo(cx,cy+r); ctx.lineTo(cx-r,cy); ctx.closePath(); ctx.fill();
-  }
-}
-
-function drawBar() {
-  fill(6,1,14,1,C.barShelf); stroke(6,1,14,1,'#2a1408');
-  [7,8,9,10,12,13,15,17,18].forEach((bx,i) => {
-    ctx.fillStyle = ['#3a6a3a','#4a3a6a','#6a4a20','#5a2a2a'][i%4];
-    ctx.fillRect(bx*TW+TW*.35, TH*1.15, TW*.28, TH*.65);
-    ctx.fillStyle = '#c8a060'; ctx.fillRect(bx*TW+TW*.4, TH*1.08, TW*.18, TH*.14);
-  });
-  fill(6,2,14,1,C.barTop); stroke(6,2,14,1,C.barEdge,2);
-  fill(6,3,14,1,C.barFront); stroke(6,3,14,1,'#2a1408');
-  for (let i = 0; i < 5; i++) {
-    const sx = (7+i*2.4)*TW;
-    ctx.fillStyle = C.chairSeat; ctx.beginPath(); ctx.ellipse(sx, 4.3*TH, TW*.5, TH*.35, 0, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = C.barrelHoop; ctx.lineWidth=1; ctx.stroke();
-  }
-}
-
-function drawFireplace() {
-  fill(13,1,5,2,C.fireplaceStone); stroke(13,1,5,2,'#1a1525',2);
-  fill(14,1,3,1.5,C.fireplaceDark);
-  const ff = Math.sin(animFrame*.18)*.3+.7;
-  const fh = TH*(.8+Math.sin(animFrame*.22)*.1);
-  ctx.fillStyle = `rgba(220,100,20,${ff*.9})`; ctx.fillRect(14.3*TW,(2-.7)*TH,2.4*TW,fh);
-  ctx.fillStyle = `rgba(245,200,60,${ff})`;    ctx.fillRect(14.6*TW,(2-.5)*TH,1.8*TW,fh*.6);
-  ctx.fillStyle = `rgba(140,80,200,${ff*.6})`; ctx.fillRect(14.8*TW,(2-.65)*TH,1.4*TW,fh*.3);
-}
-
-function drawBookshelf() {
-  fill(1,5,3,7,C.shelfWood); stroke(1,5,3,7,'#2a1408',2);
-  [5.8,7.5,9.2,11.0].forEach(sy => {
-    ctx.fillStyle='#3a2010'; ctx.fillRect(TW,sy*TH,3*TW,TH*.18);
-    let bx=1.1;
-    for (let b=0; b<4; b++) {
-      const bw=.48+b*.04;
-      ctx.fillStyle=[C.book1,C.book2,C.book3,C.book4][b%4];
-      ctx.fillRect(bx*TW,(sy-.7)*TH,bw*TW,TH*.75);
-      bx+=bw+.04; if(bx>3.7) break;
-    }
-  });
-}
-
-function drawBarrel() {
-  ctx.fillStyle=C.barrelWood; ctx.beginPath(); ctx.ellipse(24.5*TW,3*TH,TW*1.2,TH*1.3,0,0,Math.PI*2); ctx.fill();
-  [.2,.7,1.3,1.8].forEach(oy => { ctx.strokeStyle=C.barrelHoop; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(24.5*TW,(2+oy)*TH,TW*1.15,TH*.22,0,0,Math.PI*2); ctx.stroke(); });
-  ctx.fillStyle=C.barrelDark; ctx.beginPath(); ctx.ellipse(24.5*TW,2*TH+4,TW*1.2,TH*.25,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#c8a060'; ctx.font=`${TH*.4}px 'VT323',monospace`; ctx.textAlign='center';
-  ctx.fillText('LEGACY',24.5*TW,3.1*TH);
-}
-
-function drawNoticeBoard() {
-  fill(27,5,4,6,C.boardWood); stroke(27,5,4,6,'#2a1408',2);
-  [[27.2,5.3,1.6,2.2],[29,5.4,1.6,1.8],[27.3,7.8,3.2,2.6]].forEach(([px,py,pw,ph]) => {
-    fill(px,py,pw,ph,C.boardPaper); stroke(px,py,pw,ph,C.boardText);
-    for (let l=0;l<3;l++) { ctx.fillStyle=C.boardText; ctx.fillRect((px+.15)*TW,(py+.3+l*.25)*TH,pw*TW*.7,2); }
-  });
-  ['#c84040','#4080c8','#40a840'].forEach((col,i) => { ctx.fillStyle=col; ctx.beginPath(); ctx.arc((28+i)*TW,5.2*TH,TW*.13,0,Math.PI*2); ctx.fill(); });
-}
-
-function drawMusicBox() {
-  fill(1,13,3,4,C.musicBox); stroke(1,13,3,4,'#4a3a6a',2);
-  // speaker grille
-  for (let row=0; row<3; row++)
-    for (let col=0; col<5; col++) {
-      ctx.fillStyle='rgba(100,80,160,.5)';
-      ctx.beginPath(); ctx.arc((1.4+col*.45)*TW,(13.8+row*.8)*TH,TW*.12,0,Math.PI*2); ctx.fill();
-    }
-  // music note pulse
-  const pulse = Math.sin(animFrame*.08)*.3+.7;
-  ctx.fillStyle=`rgba(180,143,224,${pulse})`;
-  ctx.font=`${TH*.8}px serif`; ctx.textAlign='center';
-  ctx.fillText('♪', 2.5*TW, 14.5*TH);
-  // floating notes
-  [0,.5,1].forEach((off,i) => {
-    const t = ((animFrame*.012)+off)%1;
-    ctx.fillStyle=`rgba(180,143,224,${(1-t)*.5})`;
-    ctx.font=`${TH*.5}px serif`;
-    ctx.fillText(['♪','♫','♩'][i], (1.8+i*.6)*TW, (13-t*2)*TH);
-  });
-}
-
-function drawTable(tx, ty, tw, th, emoji) {
-  for (let i=1; i<tw-1; i+=2) {
-    ctx.fillStyle=C.chairSeat; ctx.fillRect((tx+i)*TW+2,(ty-.8)*TH,TW-4,TH*.7);
-    ctx.strokeStyle=C.chairBack; ctx.lineWidth=1; ctx.strokeRect((tx+i)*TW+2,(ty-.8)*TH,TW-4,TH*.7);
-  }
-  for (let i=1; i<tw-1; i+=2) {
-    ctx.fillStyle=C.chairSeat; ctx.fillRect((tx+i)*TW+2,(ty+th)*TH+2,TW-4,TH*.7);
-    ctx.strokeStyle=C.chairBack; ctx.lineWidth=1; ctx.strokeRect((tx+i)*TW+2,(ty+th)*TH+2,TW-4,TH*.7);
-  }
-  ctx.fillStyle=C.tableTop; ctx.fillRect(tx*TW+3,ty*TH+3,tw*TW-6,th*TH-6);
-  ctx.fillStyle=C.tableEdge; ctx.fillRect(tx*TW+3,ty*TH+3,tw*TW-6,3);
-  ctx.strokeStyle='#2a1408'; ctx.lineWidth=2; ctx.strokeRect(tx*TW+3,ty*TH+3,tw*TW-6,th*TH-6);
-  ctx.font=`${TH*1.1}px serif`; ctx.textAlign='center';
-  ctx.fillText(emoji, (tx+tw/2)*TW, (ty+th/2+.4)*TH);
-  drawCandle(tx+tw-1.5, ty+.6, .6);
-}
-
-function drawCandle(cx, cy, s=1) {
-  const fl = Math.sin(animFrame*.2+cx*10)*.3+.7;
-  ctx.fillStyle='#e8e0d0'; ctx.fillRect((cx-.08*s)*TW,cy*TH,TW*.16*s,TH*.5*s);
-  const fh = TH*(.28+Math.sin(animFrame*.25+cy)*.06)*s*fl;
-  ctx.fillStyle=`rgba(245,200,60,${fl})`; ctx.beginPath();
-  ctx.ellipse(cx*TW,(cy-.1*s)*TH,TW*.09*s,fh,0,0,Math.PI*2); ctx.fill();
-  const cg = ctx.createRadialGradient(cx*TW,cy*TH,0,cx*TW,cy*TH,TW*1.5*s);
-  cg.addColorStop(0,`rgba(245,200,60,${.09*fl})`); cg.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=cg; ctx.fillRect((cx-2)*TW,(cy-1)*TH,4*TW,4*TH);
-}
-
-function drawCauldron(cx, cy) {
-  // legs
-  ctx.fillStyle='#1a1a2a';
-  ctx.fillRect((cx-.4)*TW,(cy+1.8)*TH,TW*.25,TH*.6);
-  ctx.fillRect((cx+1.6)*TW,(cy+1.8)*TH,TW*.25,TH*.6);
-  // body
-  ctx.fillStyle=C.cauldronMetal; ctx.beginPath();
-  ctx.ellipse((cx+1)*TW,(cy+1.2)*TH,TW*1.4,TH*1.3,0,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle=C.cauldronRim; ctx.lineWidth=2; ctx.stroke();
-  // liquid
-  ctx.fillStyle=C.cauldronLiquid; ctx.beginPath();
-  ctx.ellipse((cx+1)*TW,(cy+.2)*TH,TW*1.1,TH*.35,0,0,Math.PI*2); ctx.fill();
-  // bubbles (always active, extra intense when cauldronBubbling)
-  const intensity = cauldronBubbling ? 2.5 : 1;
-  [[.5,.1],[1,.05],[1.5,.12],[.8,.08]].forEach(([bx,bp],i) => {
-    const bub = Math.sin(animFrame*.15*intensity+i*1.2);
-    if (bub > .2) {
-      ctx.fillStyle=`rgba(60,160,60,${(bub-.2)*.8*intensity})`;
-      ctx.beginPath(); ctx.arc((cx+bx)*TW,(cy+bp+bub*.2)*TH,TW*.14,0,Math.PI*2); ctx.fill();
-    }
-  });
-  // steam
-  [.6,1.1,1.6].forEach((sx,i) => {
-    const st = (animFrame*.015*intensity + i*.4) % 1;
-    ctx.strokeStyle=`rgba(100,200,100,${(1-st)*.4})`; ctx.lineWidth=1.5; ctx.beginPath();
-    ctx.moveTo((cx+sx)*TW,(cy-st*1.5)*TH);
-    ctx.bezierCurveTo((cx+sx+.3)*TW,(cy-st*1.5-.3)*TH,(cx+sx-.3)*TW,(cy-st*1.5-.6)*TH,(cx+sx)*TW,(cy-st*1.5-.9)*TH);
-    ctx.stroke();
-  });
-}
-
-function drawAmbientLight() {
-  const W=canvas.width,H=canvas.height;
-  const ff=.07+Math.sin(animFrame*.18)*.015;
-  const g1=ctx.createRadialGradient(23*TW,2.5*TH,0,23*TW,2.5*TH,7*TW);
-  g1.addColorStop(0,`rgba(201,124,42,${ff})`); g1.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=g1; ctx.fillRect(0,0,W,H);
-  const g2=ctx.createRadialGradient(29*TW,15*TH,0,29*TW,15*TH,4*TW);
-  g2.addColorStop(0,'rgba(40,140,40,.07)'); g2.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=g2; ctx.fillRect(24*TW,10*TH,10*TW,10*TH);
-  const g3=ctx.createRadialGradient(2.5*TW,9*TH,0,2.5*TW,9*TH,3*TW);
-  g3.addColorStop(0,'rgba(123,94,167,.08)'); g3.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=g3; ctx.fillRect(0,5*TH,6*TW,10*TH);
-  // music box purple glow
-  const gm=ctx.createRadialGradient(2.5*TW,15*TH,0,2.5*TW,15*TH,3*TW);
-  const mp=.04+Math.sin(animFrame*.08)*.02;
-  gm.addColorStop(0,`rgba(123,94,167,${mp})`); gm.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=gm; ctx.fillRect(0,12*TH,6*TW,6*TH);
-  // vignette
-  const vg=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.75);
-  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(5,4,12,.25)');
-  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
-}
+function inside(p,points){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
+function pointer(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+function objectAt(p){for(let i=hitFaces.length-1;i>=0;i--)if(inside(p,hitFaces[i].points))return OBJECTS.find(o=>o.id===hitFaces[i].id);const t=inverse(p.x,p.y);return OBJECTS.find(o=>t.tc>=o.x&&t.tc<o.x+o.w&&t.tr>=o.y&&t.tr<o.y+o.h);}
+function placePlayer(p){if(!canvas||!p?.el)return;const q=project(p.x*.32,p.y*.2);p.el.style.left=q.x/canvas.width*100+'%';p.el.style.top=q.y/canvas.height*100+'%';p.el.style.zIndex=String(10+Math.floor(p.y));}
+function resizeCanvas(){const room=document.getElementById('pub-room');canvas.width=Math.max(1,room.clientWidth);canvas.height=Math.max(1,room.clientHeight);const W=canvas.width,H=canvas.height;camera.s=Math.max(.01,Math.min((W-24)/39.2,(H-30)/17.4));camera.ox=(W-38.4*camera.s)/2+6.4*camera.s;camera.oy=(H-16.9*camera.s)/2+2.5*camera.s;TW=TH=camera.s;staticScene=document.createElement('canvas');staticScene.width=W;staticScene.height=H;const live=ctx;ctx=staticScene.getContext('2d');drawStatic();ctx=live;Object.values(players).forEach(placePlayer);}
+function initCanvas(){canvas=document.getElementById('pub-canvas');ctx=canvas.getContext('2d');resizeCanvas();window.addEventListener('resize',resizeCanvas);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCanvas).observe(document.getElementById('pub-room'));canvas.addEventListener('mousemove',e=>{hoveredObj=objectAt(pointer(e));canvas.style.cursor=hoveredObj?'pointer':'crosshair';});canvas.addEventListener('mouseleave',()=>{hoveredObj=null;});canvas.addEventListener('click',e=>{if(!players[myId])return;document.getElementById('journal').hidden=true;const p=pointer(e),o=objectAt(p);if(o){requestActivity(o);return;}const t=inverse(p.x,p.y);if(t.tc<0||t.tc>32||t.tr<0||t.tr>20)return;closeAllPopups();setWalkTarget(t.tc/32*100,t.tr/20*100);});requestAnimationFrame(drawRoom);}
+function drawRoom(now){if(staticScene){ctx.drawImage(staticScene,0,0);for(const [x,y,z] of flames){const p=project(x,y,z),s=camera.s*(.15+.035*Math.sin(now/120+x));poly([{x:p.x-s,y:p.y+s},{x:p.x+s,y:p.y+s},{x:p.x+s*.5,y:p.y-s*2},{x:p.x-s*.2,y:p.y-s*3}],'#efb76c');}
+ if(cauldronBubbling){const o=OBJECTS.find(o=>o.id==='cauldron');const p=project(o.x+o.w/2,o.y+o.h/2,1.5);ctx.fillStyle='#a6ce82';for(let i=0;i<4;i++){const t=(now/600+i/4)%1;ctx.beginPath();ctx.arc(p.x+(i-1.5)*camera.s*.3,p.y-t*camera.s,2,0,Math.PI*2);ctx.fill();}}
+ if(hoveredObj){const o=hoveredObj,p=project(o.x+o.w/2,o.y,2.7);ctx.font='600 13px system-ui';ctx.textAlign='center';const label=o.label.replace(/^\S+\s/,'');const w=ctx.measureText(label).width+18;ctx.fillStyle='#24211ded';ctx.fillRect(p.x-w/2,p.y-16,w,23);ctx.fillStyle='#f5dfb5';ctx.fillText(label,p.x,p.y);}}
+ requestAnimationFrame(drawRoom);}

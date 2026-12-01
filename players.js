@@ -126,9 +126,7 @@ function addOrUpdatePlayer(id, nick, emoji, x, y, isSelf) {
   }
   const dx=(x-e.x)*.32,dy=(y-e.y)*.2;if(Math.hypot(dx,dy)>.005){if(!e.isSelf&&e.pose){e.pose='idle';e.gesture=null;}e.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');e.lastMotion=performance.now();}
   e.x = x; e.y = y;
-  e.el.style.left = x + '%';
-  e.el.style.top  = y + '%';
-  e.el.style.zIndex = String(10+Math.floor(y));
+  placePlayer(e);
 }
 
 function removePlayer(id) {
