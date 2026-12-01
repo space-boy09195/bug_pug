@@ -7,6 +7,7 @@
 /* ── shared helper ── */
 function escapeMarkup(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function closeAllPopups() {
+  endActivityCamera();
   document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
   activeActivity=null;
   standUp();setActivityPose('idle');

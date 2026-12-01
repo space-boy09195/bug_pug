@@ -6,7 +6,7 @@
   <title>🍺 Bug Pub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css?v=2026-12-01-camera-art-02"/>
+  <link rel="stylesheet" href="style.css?v=2026-12-01-activity-camera-03"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -44,7 +44,7 @@
 <div id="update-notice" hidden role="status">New build ready. Reloads when idle. <button type="button" onclick="applyBuild()">Update now</button></div>
 <div id="app">
   <main id="game-column"><div id="pub-room" tabindex="0">
-    <canvas id="pub-canvas"></canvas><section id="keyboard-help" hidden role="dialog" aria-label="Keyboard controls"><header><strong>Keyboard controls</strong><button type="button" onclick="toggleKeyboardHelp()">Close (Esc)</button></header><dl><dt>WASD / arrows</dt><dd>Walk relative to camera</dd><dt>E</dt><dd>Interact with nearby or selected station</dd><dt>F / Shift+F</dt><dd>Cycle stations forward / backward</dd><dt>1–9</dt><dd>Bar, Games, Library, Board, Music, Brew, Corner table, Hearth, Barrel</dd><dt>Space</dt><dd>Sit here / stand</dd><dt>Q / R</dt><dd>Rotate camera left / right</dd><dt>Z / X</dt><dd>Tilt camera</dd><dt>+ / − / 0</dt><dd>Zoom in / out / reset</dd><dt>V</dt><dd>Cycle third-person, first-person and overhead</dd><dt>L</dt><dd>Pause / resume first-person mouse-look; optional Capture mouse for unlimited turning</dd><dt>M</dt><dd>Toggle full map / player camera</dd><dt>J / T</dt><dd>Journal / chat</dd><dt>Tab / Shift+Tab</dt><dd>Navigate controls</dd><dt>Enter / Space</dt><dd>Activate focused control</dd><dt>Esc</dt><dd>Close activity and return to world</dd></dl></section><div id="keyboard-prompt" aria-hidden="true"></div><div id="camera-controls" aria-label="Camera controls"><button onclick="changeView(-Math.PI/8)" title="Rotate left">↶</button><button onclick="changeView(Math.PI/8)" title="Rotate right">↷</button><button onclick="changeView(0,0,-.1)" title="Lower camera">↓</button><button onclick="changeView(0,0,.1)" title="Raise camera">↑</button><button onclick="changeView(0,-.15)" title="Zoom out">−</button><button onclick="changeView(0,.15)" title="Zoom in">+</button><button onclick="resetView()" title="Reset camera">Reset</button><button onclick="cyclePOV()" title="Switch view (V)" id="pov-mode">Overhead</button><button id="look-mode" class="first-only" onclick="setLookPaused(!mouseLookPaused)">Pause look (L)</button><button class="first-only" onclick="togglePointerCapture()" title="Optional continuous 360-degree mouse capture">Capture mouse</button><button onclick="toggleOverview()" title="Toggle map overview (M)">Map</button></div>
+    <canvas id="pub-canvas"></canvas><section id="keyboard-help" hidden role="dialog" aria-label="Keyboard controls"><header><strong>Keyboard controls</strong><button type="button" onclick="toggleKeyboardHelp()">Close (Esc)</button></header><dl><dt>WASD / arrows</dt><dd>Walk relative to camera</dd><dt>E</dt><dd>Interact with nearby or selected station</dd><dt>F / Shift+F</dt><dd>Cycle stations forward / backward</dd><dt>1–9</dt><dd>Bar, Games, Library, Board, Music, Brew, Corner table, Hearth, Barrel</dd><dt>Space</dt><dd>Sit here / stand</dd><dt>Q / R</dt><dd>Rotate camera left / right</dd><dt>Z / X</dt><dd>Tilt camera</dd><dt>+ / − / 0</dt><dd>Zoom in / out / reset</dd><dt>C</dt><dd>Toggle automatic activity camera</dd><dt>V</dt><dd>Cycle third-person, first-person and overhead</dd><dt>L</dt><dd>Pause / resume first-person mouse-look; optional Capture mouse for unlimited turning</dd><dt>M</dt><dd>Toggle full map / player camera</dd><dt>J / T</dt><dd>Journal / chat</dd><dt>Tab / Shift+Tab</dt><dd>Navigate controls</dd><dt>Enter / Space</dt><dd>Activate focused control</dd><dt>Esc</dt><dd>Close activity and return to world</dd></dl></section><div id="keyboard-prompt" aria-hidden="true"></div><div id="camera-controls" aria-label="Camera controls"><button onclick="changeView(-Math.PI/8)" title="Rotate left">↶</button><button onclick="changeView(Math.PI/8)" title="Rotate right">↷</button><button onclick="changeView(0,0,-.1)" title="Lower camera">↓</button><button onclick="changeView(0,0,.1)" title="Raise camera">↑</button><button onclick="changeView(0,-.15)" title="Zoom out">−</button><button onclick="changeView(0,.15)" title="Zoom in">+</button><button onclick="resetView()" title="Reset camera">Reset</button><button onclick="cyclePOV()" title="Switch view (V)" id="pov-mode">Overhead</button><button id="look-mode" class="first-only" onclick="setLookPaused(!mouseLookPaused)">Pause look (L)</button><button class="first-only" onclick="togglePointerCapture()" title="Optional continuous 360-degree mouse capture">Capture mouse</button><button id="activity-camera-toggle" onclick="toggleActivityCamera()" aria-pressed="true" title="Toggle activity camera (C)">Activity cam: On</button><button onclick="toggleOverview()" title="Toggle map overview (M)">Map</button></div>
     <div class="room-banner"><span id="current-area">Central Walkway</span><small>Walk to a station to interact</small></div>
 
     <!-- BAR POPUP -->
@@ -101,22 +101,23 @@
   </aside>
 </div>
 
-<script src="sprites.js?v=2026-12-01-camera-art-02"></script>
-<script src="players.js?v=2026-12-01-camera-art-02"></script>
-<script src="tavern.js?v=2026-12-01-camera-art-02"></script>
-<script src="chat.js?v=2026-12-01-camera-art-02"></script>
-<script src="materials.js?v=2026-12-01-camera-art-02"></script>
-<script src="lighting.js?v=2026-12-01-camera-art-02"></script>
-<script src="environment.js?v=2026-12-01-camera-art-02"></script>
-<script src="furniture.js?v=2026-12-01-camera-art-02"></script>
-<script src="animations.js?v=2026-12-01-camera-art-02"></script>
-<script src="camera.js?v=2026-12-01-camera-art-02"></script>
-<script src="game.js?v=2026-12-01-camera-art-02"></script>
-<script src="interactions.js?v=2026-12-01-camera-art-02"></script>
-<script src="windows.js?v=2026-12-01-camera-art-02"></script>
-<script src="bug-models.js?v=2026-12-01-camera-art-02"></script>
-<script src="keyboard.js?v=2026-12-01-camera-art-02"></script>
-<script src="updates.js?v=2026-12-01-camera-art-02"></script>
+<script src="sprites.js?v=2026-12-01-activity-camera-03"></script>
+<script src="players.js?v=2026-12-01-activity-camera-03"></script>
+<script src="tavern.js?v=2026-12-01-activity-camera-03"></script>
+<script src="chat.js?v=2026-12-01-activity-camera-03"></script>
+<script src="materials.js?v=2026-12-01-activity-camera-03"></script>
+<script src="lighting.js?v=2026-12-01-activity-camera-03"></script>
+<script src="environment.js?v=2026-12-01-activity-camera-03"></script>
+<script src="furniture.js?v=2026-12-01-activity-camera-03"></script>
+<script src="animations.js?v=2026-12-01-activity-camera-03"></script>
+<script src="camera.js?v=2026-12-01-activity-camera-03"></script>
+<script src="activity-camera.js?v=2026-12-01-activity-camera-03"></script>
+<script src="game.js?v=2026-12-01-activity-camera-03"></script>
+<script src="interactions.js?v=2026-12-01-activity-camera-03"></script>
+<script src="windows.js?v=2026-12-01-activity-camera-03"></script>
+<script src="bug-models.js?v=2026-12-01-activity-camera-03"></script>
+<script src="keyboard.js?v=2026-12-01-activity-camera-03"></script>
+<script src="updates.js?v=2026-12-01-activity-camera-03"></script>
 <script>
   const QUIZ = {
     question: 'What best describes your coding style?',
