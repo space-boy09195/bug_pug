@@ -189,7 +189,7 @@ function setupInput() {
   // movement loop
   (function loop(now = performance.now()) {
     const dt = Math.min(2, Math.max(0,(now-previous)/16.667)); previous = now;
-    const locked=!document.getElementById('emote-menu').hidden||!document.getElementById('keyboard-help').hidden||!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
+    const locked=!document.getElementById('activity-directory').hidden||!document.getElementById('emote-menu').hidden||!document.getElementById('keyboard-help').hidden||!!activeActivity||!document.getElementById('journal').hidden||document.getElementById('book-reader').style.display==='flex';
     let dx=Number(!!(keysDown.ArrowRight||keysDown.d||keysDown.D))-Number(!!(keysDown.ArrowLeft||keysDown.a||keysDown.A));
     let dy=Number(!!(keysDown.ArrowDown||keysDown.s||keysDown.S))-Number(!!(keysDown.ArrowUp||keysDown.w||keysDown.W));
     if(dx||dy){const a=camera.angle,c=Math.cos(a),s=Math.sin(a),u=dx,v=pov==='overhead'?dy/camera.tilt:dy;if(pov==='third'&&(u||v>0)){const self=players[myId];if(self)self.chaseHoldUntil=now+260;}dx=u*c+v*s;dy=-u*s+v*c;}
