@@ -2,9 +2,26 @@
 let walkTarget=null,route=[],pendingActivity=null,activeActivity=null,seatedAt=null,pendingSeat=null,pendingFloorSit=false;
 function standUp(){if(!seatedAt)return;endActivityCamera();seatedAt=null;const p=players[myId];if(p){p.standFrom=playerAnchor(p);p.standAt=performance.now();p.seat=null;p.freeSit=null;}setActivityPose('idle');playGesture(myId,'stand');if(p)placePlayer(p);}
 function sitAt(o){const p0=players[myId];const slot=seatSlots(o).find(s=>s.id===pendingSeat&&!Object.values(players).some(p=>p.id!==myId&&p.seat===s.id));pendingSeat=null;if(!slot)return false;seatedAt=o.id;if(p0)p0.seat=slot.id;const p=players[myId];if(p){const table=tabletopPoint(slot),dx=table[0]-slot.x,dy=table[1]-slot.y;p.targetHeading=Math.atan2(dx,dy);p.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}setActivityPose(o.id==='table2'?'playing':'sitting');return true;}
-function solidRects(){return ROOM_WALLS.concat(OBJECTS.map(o=>{const extra=o.id.startsWith('table')?.65:0;return [o.x-(o.id==='cauldron'?.35:0),o.y-extra,o.w+(o.id==='cauldron'?.35:0),o.h+2*extra+(o.id==='bar'?.6:0)];}));}
-const BODY_RADIUS=.28;
-function blocked(x,y){const tx=x*WX,ty=y*WY;if(tx<.5||tx>COLS-.5||ty<1||ty>ROWS-.5)return true;return solidRects().some(([a,b,w,h])=>tx+BODY_RADIUS>a&&tx-BODY_RADIUS<a+w&&ty+BODY_RADIUS>b&&ty-BODY_RADIUS<b+h);}
+// Movement collision uses physical furniture pieces, not the entire interaction zone.
+let collisionShapes=null;
+function worldCollisionShapes(){if(collisionShapes)return collisionShapes;const shapes=ROOM_WALLS.map(([x,y,w,h])=>({x,y,w,h,z:3.55}));const rect=(x,y,w,h,z)=>shapes.push({x,y,w,h,z}),disc=(x,y,r,z)=>shapes.push({x,y,r,z});
+for(const o of OBJECTS){const {x,y,w,h,id}=o;
+if(id==='bar'){rect(x,y,w,.76,2.27);rect(x-.10,y+1,w+.20,1.02,1.24);}
+else if(id==='table1'){for(const slot of seatSlots(o))disc(slot.x,y+.45+h*.64-.98,Math.min(1.12,w*.19),1.06);}
+else if(id.startsWith('table'))rect(x-.08,y+.39,w+.16,h*.64+.12,1.06);
+else if(id==='barrel'){disc(x+.77,y+.88,.58,1.17);disc(x+1.48,y+1.20,.41,.88);}
+else if(id==='cauldron')disc(x+w/2,y+h/2,1.12,1.40);
+else if(id==='fire')rect(x-.12,y,w+.24,h*.70+.17,3.37);
+else if(id==='shelf')rect(x-.025,y,w+.05,h+.03,2.27);
+else if(id==='board')rect(x,y+.12,w,.38,2.08);
+else if(id==='music')rect(x+.25,y+.4,w-.5,h-.8,1.91);
+else rect(x,y,w,h,1.55);
+for(const slot of seatSlots(o))rect(slot.x-.39,slot.y-.32,.78,.65,.61);
+}
+return collisionShapes=shapes;}
+const BODY_RADIUS=.23;
+function shapeHits(s,x,y,pad){if(s.r!==undefined)return Math.hypot(x-s.x,y-s.y)<s.r+pad;const dx=Math.max(s.x-x,0,x-s.x-s.w),dy=Math.max(s.y-y,0,y-s.y-s.h);return Math.hypot(dx,dy)<pad;}
+function blocked(x,y){const tx=x*WX,ty=y*WY;if(tx<BODY_RADIUS+.08||tx>COLS-BODY_RADIUS-.08||ty<BODY_RADIUS+.08||ty>ROWS-BODY_RADIUS-.08)return true;return worldCollisionShapes().some(s=>shapeHits(s,tx,ty,BODY_RADIUS));}
 function navNotice(s){document.getElementById('navigation-status').textContent=s;}
 function cancelWalk(){route=[];walkTarget=null;pendingActivity=null;pendingSeat=null;pendingFloorSit=false;}
 function sitOnFloor(){const p=players[myId];if(!p||blocked(myX,myY))return;seatedAt='floor';p.seat=null;p.freeSit={x:myX,y:myY};setActivityPose('sitting');beginActivityCamera({id:'floor'});navNotice('Sitting on the floor • move to stand up');}
@@ -12,20 +29,16 @@ function requestFloorSit(x,y){closeBook();closeAllPopups();if(setWalkTarget(x,y)
 function toggleFloorSit(){if(!players[myId])return;if(seatedAt){standUp();closeAllPopups();navNotice('Ready');return;}closeBook();closeAllPopups();cancelWalk();sitOnFloor();}
 function clearSegment(ax,ay,bx,by){const steps=Math.max(1,Math.ceil(Math.hypot((bx-ax)*WX,(by-ay)*WY)/.12));for(let i=1;i<=steps;i++){if(blocked(ax+(bx-ax)*i/steps,ay+(by-ay)*i/steps))return false;}return true;}
 function findRoute(x,y){
- if(blocked(x,y))return null;
- const key=(a,b)=>b*COLS+a, center=k=>({x:(k%COLS+.5)/WX,y:(Math.floor(k/COLS)+.5)/WY});
- const sx=Math.floor(myX*WX),sy=Math.floor(myY*WY),gx=Math.floor(x*WX),gy=Math.floor(y*WY),start=key(sx,sy),goal=key(gx,gy);
- if(clearSegment(myX,myY,x,y))return [{x,y}];
- const sc=center(start),gc=center(goal);if(!clearSegment(myX,myY,sc.x,sc.y)||!clearSegment(gc.x,gc.y,x,y))return null;
- const q=[start],prev=new Map([[start,null]]);
- for(let i=0;i<q.length&&!prev.has(goal);i++){const k=q[i],a=k%COLS,b=Math.floor(k/COLS);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,n=key(nx,ny);if(nx<0||nx>=COLS||ny<0||ny>=ROWS||prev.has(n))continue;const p=center(k),v=center(n);if(!clearSegment(p.x,p.y,v.x,v.y))continue;prev.set(n,k);q.push(n);}}
- if(!prev.has(goal))return null;const result=[];for(let k=goal;k!==start;k=prev.get(k))result.unshift(center(k));return [sc,...result,{x,y}];
+if(blocked(x,y))return null;if(clearSegment(myX,myY,x,y))return [{x,y}];
+const step=.5,N=COLS*2,M=ROWS*2,key=(a,b)=>b*N+a,center=k=>({x:(k%N+.5)*step/WX,y:(Math.floor(k/N)+.5)*step/WY});
+function anchors(px,py){const a=Math.floor(px*WX/step),b=Math.floor(py*WY/step),out=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=a+dx,j=b+dy;if(i<0||i>=N||j<0||j>=M)continue;const k=key(i,j),v=center(k);if(!blocked(v.x,v.y)&&clearSegment(px,py,v.x,v.y))out.push(k);}return out.sort((a,b)=>{const u=center(a),v=center(b);return Math.hypot((u.x-px)*WX,(u.y-py)*WY)-Math.hypot((v.x-px)*WX,(v.y-py)*WY);});}
+const starts=anchors(myX,myY),goals=new Set(anchors(x,y));if(!starts.length||!goals.size)return null;const q=[...starts],prev=new Map(starts.map(k=>[k,null]));let found=null;for(let i=0;i<q.length;i++){const k=q[i];if(goals.has(k)){found=k;break;}const a=k%N,b=Math.floor(k/N),u=center(k);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,n=key(nx,ny);if(nx<0||nx>=N||ny<0||ny>=M||prev.has(n))continue;const v=center(n);if(blocked(v.x,v.y)||!clearSegment(u.x,u.y,v.x,v.y))continue;prev.set(n,k);q.push(n);}}if(found===null)return null;const result=[{x,y}];for(let k=found;k!==null;k=prev.get(k))result.unshift(center(k));const smooth=[];let a={x:myX,y:myY};for(let i=0;i<result.length;){let j=i;while(j+1<result.length&&clearSegment(a.x,a.y,result[j+1].x,result[j+1].y))j++;a=result[j];smooth.push(a);i=j+1;}return smooth;
 }
 function setWalkTarget(x,y){endActivityCamera();standUp();setActivityPose('idle');cancelWalk();const path=findRoute(x,y);if(!path){navNotice('That spot is blocked. Choose an open floor tile.');return false;}route=path;walkTarget=route.shift();navNotice('Walking…');return true;}
 function distanceToObject(o){const x=myX*WX,y=myY*WY;return Math.hypot(Math.max(o.x-x,0,x-o.x-o.w),Math.max(o.y-y,0,y-o.y-o.h));}
 function requestActivity(o){if(!o||!players[myId])return;closeBook();closeAllPopups();standUp();setActivityPose('idle');cancelWalk();const slots=seatSlots(o);if(slots.length){const choices=slots.filter(s=>!Object.values(players).some(p=>p.id!==myId&&p.seat===s.id)).map(s=>({s,path:findRoute(s.approachX/WX,s.approachY/WY)})).filter(v=>v.path);choices.sort((a,b)=>a.path.length-b.path.length);if(!choices.length){navNotice('No free reachable chair.');return;}pendingSeat=choices[0].s.id;route=choices[0].path;walkTarget=route.shift();pendingActivity=o;navNotice('Walking to an available chair…');return;}if(distanceToObject(o)<=1.05){openActivity(o);return;}
- const candidates=[];for(let y=1;y<ROWS;y++)for(let x=0;x<COLS;x++){const tx=x+.5,ty=y+.5,d=Math.hypot(Math.max(o.x-tx,0,tx-o.x-o.w),Math.max(o.y-ty,0,ty-o.y-o.h));if(d<=1.05&&!blocked(tx/WX,ty/WY)){const path=findRoute(tx/WX,ty/WY);if(path){let len=0,px=myX,py=myY;for(const p of path){len+=Math.hypot((p.x-px)*WX,(p.y-py)*WY);px=p.x;py=p.y;}candidates.push({path,len});}}}
- candidates.sort((a,b)=>a.len-b.len);if(!candidates.length){navNotice('No clear path to this activity.');return;}route=candidates[0].path;walkTarget=route.shift();pendingActivity=o;navNotice('Walking to '+o.label.replace(/^\S+\s/,'').toLowerCase()+'…');
+ const candidates=[];for(let y=1;y<ROWS;y++)for(let x=0;x<COLS;x++){const tx=x+.5,ty=y+.5,d=Math.hypot(Math.max(o.x-tx,0,tx-o.x-o.w),Math.max(o.y-ty,0,ty-o.y-o.h));if(d<=1.05&&!blocked(tx/WX,ty/WY))candidates.push({x:tx/WX,y:ty/WY,len:Math.hypot(tx-myX*WX,ty-myY*WY)});}
+ candidates.sort((a,b)=>a.len-b.len);let chosen=null;for(const c of candidates){const path=findRoute(c.x,c.y);if(path){chosen=path;break;}}if(!chosen){navNotice('No clear path to this activity.');return;}route=chosen;walkTarget=route.shift();pendingActivity=o;navNotice('Walking to '+o.label.replace(/^\S+\s/,'').toLowerCase()+'…');
 }
 function advanceWalk(dt){const t=walkTarget;if(!t)return;const dx=(t.x-myX)*WX,dy=(t.y-myY)*WY,d=Math.hypot(dx,dy),step=.085*dt;const x=d<=step?t.x:myX+dx/d*step/WX,y=d<=step?t.y:myY+dy/d*step/WY;if(!clearSegment(myX,myY,x,y)){cancelWalk();navNotice('Path blocked.');return;}myX=x;myY=y;moveSelf();if(d<=step){walkTarget=route.shift()||null;if(!walkTarget){if(pendingFloorSit){pendingFloorSit=false;sitOnFloor();return;}const o=pendingActivity;pendingActivity=null;navNotice('Ready • choose an activity');if(o&&distanceToObject(o)<=1.05)openActivity(o);}}}
 function openActivity(o){if(distanceToObject(o)>1.05)return;recordVisit(o.id);activeActivity=o.id;if(o.id==='bar'||o.id.startsWith('table')){if(!sitAt(o)){activeActivity=null;navNotice('All chairs are occupied.');return;}}else {const p=players[myId];if(p){p.targetHeading=Math.atan2(o.x+o.w/2-myX*WX,o.y+o.h/2-myY*WY);}setActivityPose(({shelf:'reading',music:'listening',cauldron:'brewing',board:'writing',fire:'warming'})[o.id]||'idle');}beginActivityCamera(o);navNotice('At '+o.label.replace(/^\S+\s/,''));if(o.popup){const pop=document.getElementById(o.popup);const reveal=()=>{if(activeActivity===o.id){pop.style.display='flex';pop.querySelector('button')?.focus();}};if(seatedAt)setTimeout(reveal,350);else reveal();if(o.id==='board')loadBoardNotes();if(o.id==='shelf')loadBookshelf();if(o.id==='table2')loadDiceLeaderboard();}else{activeActivity=null;navNotice({fire:'The hearth is warm and welcoming.',barrel:'A dusty barrel of legacy code.',table1:'Seated • move to stand up.',table3:'Seated • move to stand up.',table4:'Seated • move to stand up.',table5:'Seated • move to stand up.'}[o.id]||'Ready');}}

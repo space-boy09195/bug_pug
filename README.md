@@ -82,3 +82,5 @@ Startup loading overlay displays initialization milestones (not measured byte pr
 Map (M) now toggles a separate north-up live position panel. Shows actual character anchors (including chairs), direction, online player markers, current area, furniture/stations and room walls. No change to the main POV, zoom or activity camera. Background is cached and markers refresh at up to 10 Hz. V retains manual POV cycling.
 
 Copper Hall reference-inspired rebuild: timber/plaster walls, golden plank flooring, round tavern tables, square wooden stools, polygonal casks and barrels, bottle shelving, mugs, stone arch fireplace and warm lanterns. Existing interaction footprints and seat IDs retained. Other rooms unchanged. Original procedural models, not a downloaded art pack.
+
+Navigation collision uses cached physical rectangular/circular furniture pieces, separate stools, actual tabletop footprints and walls rather than whole station rectangles. Half-tile route grid connects nearby reachable nodes and smooths paths. Camera collision shares the same height-aware shapes. Existing interaction zones and seat IDs retained.
